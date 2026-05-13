@@ -1,0 +1,2890 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      :root {
+        --bg: #0a0a0e;
+        --card: #ffffff;
+        --heading: #1a1410;
+        --ink: #555;
+        --muted: #999;
+        --line: #e5e5e5;
+        --gold: #d4a574;
+        --gold-2: #b8884d;
+        --green: #6ba36b;
+        --red: #d97561;
+        --slate: #1f1f2a;
+      }
+      html, body {
+        width: 1920px; height: 1080px; overflow: hidden;
+        background: var(--bg);
+        font-family: "Inter", -apple-system, system-ui, sans-serif;
+        color: #fff;
+      }
+
+      /* ── Persistent layers ── */
+      #bg-base {
+        position: absolute; inset: -60px;
+        background:
+          radial-gradient(ellipse 1200px 800px at 20% 20%, rgba(212, 165, 116, 0.12) 0%, transparent 50%),
+          radial-gradient(ellipse 1000px 700px at 85% 85%, rgba(212, 165, 116, 0.08) 0%, transparent 60%),
+          linear-gradient(180deg, #0a0a0e 0%, #14141a 100%);
+      }
+      #bg-redflash {
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse at center, rgba(217, 117, 97, 0.25), transparent 70%);
+        opacity: 0;
+      }
+      #bg-goldflash {
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse at center, rgba(212, 165, 116, 0.2), transparent 70%);
+        opacity: 0;
+      }
+
+      /* ─── ACT 1 HOOK ─── */
+      #hook-1 {
+        position: absolute; left: 160px; top: 360px;
+        width: 1600px; text-align: center; opacity: 0;
+      }
+      #hook-pre {
+        font-size: 22px; font-weight: 500;
+        color: rgba(255,255,255,0.6);
+        letter-spacing: 0.35em; text-transform: uppercase;
+        margin-bottom: 30px;
+      }
+      .hook-q {
+        font-family: "Playfair Display", serif;
+        font-size: 100px; font-weight: 400;
+        color: #fff; line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .hook-q em.struck {
+        color: var(--red); font-style: normal; position: relative; display: inline-block;
+      }
+      .hook-q em.struck::after {
+        content: ""; position: absolute;
+        left: -8px; right: -8px; top: 50%;
+        height: 5px; background: var(--red);
+        transform: scaleX(0); transform-origin: left;
+      }
+      #competitors {
+        position: absolute; left: 360px; top: 740px;
+        width: 1200px;
+        display: flex; gap: 200px; justify-content: center;
+        opacity: 0;
+      }
+      .competitor { text-align: center; }
+      .competitor .name {
+        font-family: "Inter", sans-serif;
+        font-size: 30px; font-weight: 600;
+        color: rgba(255,255,255,0.45);
+        margin-bottom: 8px;
+      }
+      .competitor .price {
+        font-family: "Playfair Display", serif;
+        font-size: 64px; color: rgba(255,255,255,0.55);
+        text-decoration: line-through;
+        text-decoration-color: var(--red);
+        text-decoration-thickness: 4px;
+        line-height: 1;
+      }
+      .competitor .price-sub {
+        font-size: 14px; color: var(--muted);
+        margin-top: 6px;
+      }
+
+      #our-pricing {
+        position: absolute;
+        left: 260px; top: 240px; width: 1400px;
+        text-align: center; opacity: 0;
+      }
+      #our-pre {
+        font-size: 22px; font-weight: 500;
+        color: var(--gold); letter-spacing: 0.4em;
+        text-transform: uppercase; margin-bottom: 28px;
+      }
+      #our-promise {
+        font-family: "Playfair Display", serif;
+        font-size: 92px; color: #fff;
+        margin-bottom: 50px; line-height: 1.1;
+      }
+      #our-promise em { color: var(--gold); font-style: italic; }
+      #our-price {
+        font-family: "Playfair Display", serif;
+        font-size: 260px;
+        background: linear-gradient(135deg, var(--gold) 0%, #f0c97a 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 0.95;
+      }
+      #our-price small {
+        font-size: 64px; vertical-align: top;
+      }
+      #our-price-l {
+        font-size: 22px; color: rgba(255,255,255,0.6);
+        letter-spacing: 0.4em; text-transform: uppercase;
+        margin-top: 8px;
+      }
+      /* Callout chips */
+      .chip {
+        position: absolute;
+        padding: 14px 28px;
+        background: rgba(212, 165, 116, 0.15);
+        border: 2px solid var(--gold);
+        border-radius: 50px;
+        font-size: 18px; font-weight: 600;
+        color: var(--gold);
+        letter-spacing: 0.2em; text-transform: uppercase;
+        opacity: 0;
+        white-space: nowrap;
+      }
+      #chip-1 { left: 380px; top: 690px; }
+      #chip-2 { left: 1180px; top: 690px; }
+
+      /* ─── ACT 2 VALUE PROPS ─── */
+      #vp-title {
+        position: absolute; left: 260px; top: 130px;
+        width: 1400px; text-align: center;
+        font-family: "Playfair Display", serif;
+        font-size: 64px; color: #fff; font-style: italic;
+        opacity: 0;
+      }
+      .vp-row {
+        position: absolute; left: 260px; width: 1400px;
+        display: flex; align-items: center; gap: 40px;
+        padding: 28px 50px;
+        background: rgba(255,255,255,0.04);
+        border-left: 5px solid var(--gold);
+        border-radius: 8px;
+        opacity: 0;
+      }
+      .vp-num {
+        font-family: "Playfair Display", serif;
+        font-size: 72px; color: var(--gold);
+        font-style: italic; line-height: 1;
+        flex-shrink: 0; width: 90px;
+      }
+      .vp-text {
+        font-family: "Playfair Display", serif;
+        font-size: 38px; color: #fff; line-height: 1.2;
+      }
+      .vp-text strong { color: var(--gold); font-weight: 400; font-style: italic; }
+      #vp-1 { top: 280px; }
+      #vp-2 { top: 420px; }
+      #vp-3 { top: 560px; }
+      #vp-4 { top: 700px; }
+
+      /* ─── DEMO LABELS ─── */
+      .demo-label {
+        position: absolute; left: 260px; top: 80px;
+        width: 1400px; text-align: center;
+        font-family: "Inter", sans-serif;
+        font-size: 16px; font-weight: 600;
+        color: var(--gold); letter-spacing: 0.4em;
+        text-transform: uppercase; opacity: 0;
+      }
+      .demo-h {
+        position: absolute; left: 160px; top: 130px;
+        width: 1600px; text-align: center;
+        font-family: "Playfair Display", serif;
+        font-size: 60px; color: #fff; opacity: 0;
+      }
+
+      /* ─── ACT 3a SITE CUSTOMIZATION ─── */
+      .browser {
+        position: absolute;
+        left: 200px; top: 230px;
+        width: 1520px; height: 760px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        overflow: hidden;
+        opacity: 0;
+      }
+      .browser-bar {
+        height: 50px; background: #ece1cf;
+        display: flex; align-items: center;
+        padding: 0 16px; gap: 8px;
+      }
+      .browser-bar .dot { width: 12px; height: 12px; border-radius: 50%; }
+      .browser-bar .r { background: #ff5f56; }
+      .browser-bar .y { background: #ffbd2e; }
+      .browser-bar .g { background: #27c93f; }
+      .browser-bar .url {
+        margin-left: 20px; padding: 6px 14px;
+        background: rgba(255,255,255,0.5); border-radius: 6px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px; color: #555;
+      }
+      .skin {
+        position: absolute; inset: 50px 0 0 0;
+        opacity: 0;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        padding: 80px; text-align: center;
+      }
+      .skin .nav-mini {
+        position: absolute; top: 30px; left: 0; right: 0;
+        display: flex; justify-content: space-between;
+        padding: 0 60px;
+        font-family: "Inter", sans-serif;
+        font-size: 14px; letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .skin .nav-mini .brand {
+        font-family: "Playfair Display", serif;
+        font-size: 32px; text-transform: none; font-style: italic;
+        letter-spacing: -0.01em;
+      }
+      .skin .nav-mini .links { display: flex; gap: 28px; align-items: center; opacity: 0.8; }
+      .skin h2 {
+        font-family: "Playfair Display", serif;
+        font-size: 96px; margin-bottom: 24px;
+        letter-spacing: -0.02em; line-height: 1.05;
+      }
+      .skin p { font-size: 22px; margin-bottom: 36px; opacity: 0.8; }
+      .skin .cta {
+        padding: 18px 40px;
+        font-size: 15px; font-weight: 600;
+        letter-spacing: 0.25em; text-transform: uppercase;
+        border-radius: 30px;
+      }
+      .skin.s1 { background: linear-gradient(135deg, #faf7f0, #f0eadf); color: #1a1410; }
+      .skin.s1 .accent { color: #c39d63; }
+      .skin.s1 .cta { background: #c39d63; color: #fff; }
+      .skin.s2 { background: linear-gradient(135deg, #f7f3ee, #ede4d8); color: #2a1f1a; }
+      .skin.s2 .accent { color: #8b3a3a; }
+      .skin.s2 .cta { background: #8b3a3a; color: #fff; }
+      .skin.s3 { background: linear-gradient(135deg, #0f1a14, #1f2e22); color: #f0f5ed; }
+      .skin.s3 .accent { color: #7fbf5f; }
+      .skin.s3 .cta { background: #7fbf5f; color: #0f1a14; }
+      .skin.s4 { background: linear-gradient(135deg, #fef7ed, #fde8d6); color: #1a0f08; }
+      .skin.s4 .accent { color: #e85a3f; }
+      .skin.s4 .cta { background: #e85a3f; color: #fff; }
+      .skin.s5 { background: linear-gradient(135deg, #14182a, #1c2340); color: #f0f0f8; }
+      .skin.s5 .accent { color: #7a9fff; }
+      .skin.s5 .cta { background: #7a9fff; color: #14182a; }
+      .skin.s6 { background: linear-gradient(135deg, #fdf4f6, #f8e5e9); color: #2a1a1f; }
+      .skin.s6 .accent { color: #d97494; }
+      .skin.s6 .cta { background: #d97494; color: #fff; }
+      .skin.s7 { background: linear-gradient(135deg, #1a1014, #2a1820); color: #f5e8d8; }
+      .skin.s7 .accent { color: #c9302c; }
+      .skin.s7 .cta { background: #c9302c; color: #fff; }
+      .skin.s8 { background: linear-gradient(135deg, #e8f0ee, #d3e5e0); color: #0a1f1a; }
+      .skin.s8 .accent { color: #2e9b87; }
+      .skin.s8 .cta { background: #2e9b87; color: #fff; }
+
+      /* ─── ACT 3b ADMIN STATS ─── */
+      .stat-card {
+        position: absolute;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 14px;
+        padding: 28px 32px; opacity: 0;
+      }
+      #st-1 { left: 200px; top: 260px; width: 380px; height: 220px; }
+      #st-2 { left: 620px; top: 260px; width: 380px; height: 220px; }
+      #st-3 { left: 1040px; top: 260px; width: 380px; height: 220px; }
+      #st-4 { left: 1460px; top: 260px; width: 260px; height: 220px; }
+      #st-chart { left: 200px; top: 520px; width: 1520px; height: 440px; }
+      .st-label {
+        font-size: 11px; font-weight: 600;
+        color: var(--gold); letter-spacing: 0.3em;
+        text-transform: uppercase; margin-bottom: 14px;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .live-dot {
+        width: 8px; height: 8px; background: var(--green);
+        border-radius: 50%;
+        box-shadow: 0 0 0 0 rgba(107,163,107, 0.7);
+      }
+      .st-val {
+        font-family: "Playfair Display", serif;
+        font-size: 88px; color: #fff; line-height: 0.95;
+      }
+      .st-val small {
+        font-size: 28px; color: var(--green); margin-left: 12px;
+      }
+      .st-sub {
+        font-size: 14px; color: rgba(255,255,255,0.5); margin-top: 12px;
+      }
+      .chart-bars {
+        display: flex; gap: 14px; align-items: flex-end;
+        height: 280px; margin-top: 20px;
+      }
+      .chart-bar {
+        flex: 1;
+        background: linear-gradient(180deg, var(--gold), var(--gold-2));
+        border-radius: 6px 6px 0 0;
+        opacity: 0;
+        transform-origin: bottom;
+        position: relative;
+      }
+      .chart-bar .lbl {
+        position: absolute; bottom: -24px; left: 0; right: 0;
+        text-align: center;
+        font-size: 12px; color: rgba(255,255,255,0.4);
+        letter-spacing: 0.1em;
+      }
+
+      /* ─── ACT 3c VERTICAL RESERVATION (NEW) ─── */
+      #resa-stage-tag {
+        position: absolute; left: 260px; top: 50px;
+        width: 1400px; text-align: center;
+        font-family: "Inter", sans-serif;
+        font-size: 14px; font-weight: 600;
+        color: var(--gold); letter-spacing: 0.4em;
+        text-transform: uppercase; opacity: 0;
+      }
+      #resa-stage-h {
+        position: absolute; left: 260px; top: 80px;
+        width: 1400px; text-align: center;
+        font-family: "Playfair Display", serif;
+        font-size: 46px; color: #fff; opacity: 0;
+        font-style: italic;
+      }
+      #resa-stage-h em { color: var(--gold); }
+
+      #resa-card {
+        position: absolute;
+        left: 590px; top: 145px;
+        width: 740px; min-height: 900px;
+        background: #faf7f0;
+        border-radius: 16px;
+        padding: 48px 56px;
+        opacity: 0;
+        color: var(--heading);
+        box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+      }
+      .rc-title {
+        font-family: "Playfair Display", serif;
+        font-size: 44px; font-weight: 400;
+        color: var(--heading);
+        text-align: center;
+        margin-bottom: 32px;
+        letter-spacing: -0.01em;
+      }
+      .rc-section {
+        margin-bottom: 22px;
+        opacity: 0;
+      }
+      .rc-label {
+        font-family: "Inter", sans-serif;
+        font-size: 12px; font-weight: 600;
+        color: var(--ink); letter-spacing: 0.25em;
+        text-transform: uppercase; margin-bottom: 10px;
+      }
+      .rc-pills {
+        display: flex; gap: 8px; flex-wrap: wrap;
+      }
+      .rc-pill {
+        padding: 12px 18px;
+        border: 1px solid var(--line);
+        font-size: 18px; color: var(--heading);
+        font-family: "Inter", sans-serif;
+        border-radius: 6px;
+        background: #fff;
+      }
+      .rc-pill.plus { color: var(--muted); }
+      .rc-pill.sel { background: var(--heading); color: #fff; border-color: transparent; }
+
+      .rc-datebtn {
+        width: 100%; padding: 14px 18px;
+        border: 1px solid var(--line);
+        background: #fff;
+        display: flex; align-items: center; justify-content: space-between;
+        font-family: "Inter", sans-serif;
+        font-size: 17px; color: var(--heading);
+        border-radius: 6px;
+      }
+      .rc-datebtn .cal-icon { font-size: 16px; opacity: 0.5; }
+      .rc-datebtn.empty { color: var(--muted); }
+      .rc-datebtn.filled { color: var(--heading); border-color: var(--gold); }
+
+      .rc-slot-group { margin-top: 12px; }
+      .rc-slot-group:first-child { margin-top: 0; }
+      .rc-slot-gl {
+        font-size: 10px; font-weight: 500;
+        color: var(--ink); letter-spacing: 0.25em;
+        text-transform: uppercase; margin-bottom: 8px;
+      }
+      .rc-slot-row {
+        display: flex; gap: 6px; flex-wrap: wrap;
+      }
+      .rc-slot {
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font-size: 15px; color: var(--heading);
+        font-family: "Inter", sans-serif;
+        border-radius: 6px;
+      }
+      .rc-slot.sel { background: var(--heading); color: #fff; border-color: transparent; }
+
+      .rc-form-divider {
+        height: 1px; background: var(--line);
+        margin: 4px 0 12px;
+      }
+      .rc-field {
+        display: flex; align-items: center; gap: 16px;
+        margin-bottom: 10px;
+      }
+      .rc-field-k {
+        flex-shrink: 0; width: 110px;
+        font-size: 11px; font-weight: 600;
+        color: var(--ink); letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .rc-field-i {
+        flex: 1; padding: 10px 14px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font-size: 15px; color: var(--heading);
+        font-family: "Inter", sans-serif;
+        border-radius: 6px;
+      }
+
+      .rc-allergies {
+        margin-top: 8px;
+        border-left: 4px solid var(--gold);
+        background: rgba(195, 157, 99, 0.08);
+        padding: 14px 16px;
+        border-radius: 4px;
+        position: relative;
+      }
+      .rc-allergies-h {
+        font-family: "Inter", sans-serif;
+        font-size: 10px; font-weight: 700;
+        color: var(--gold); letter-spacing: 0.25em;
+        text-transform: uppercase; margin-bottom: 6px;
+      }
+      .rc-allergies-help {
+        font-size: 12px; color: var(--ink); line-height: 1.4;
+        margin-bottom: 8px;
+      }
+      .rc-allergies-help b { font-weight: 600; }
+      .rc-allergies-input {
+        width: 100%; padding: 10px 12px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font-size: 14px; color: var(--heading);
+        border-radius: 4px;
+        min-height: 50px;
+      }
+      #rc-allergies-pulse {
+        position: absolute; inset: -2px;
+        border: 2px solid var(--gold);
+        border-radius: 6px; opacity: 0;
+        pointer-events: none;
+      }
+
+      .rc-submit {
+        width: 100%; margin-top: 18px;
+        background: var(--gold); color: #fff;
+        padding: 18px;
+        border-radius: 6px;
+        font-family: "Inter", sans-serif;
+        font-size: 14px; font-weight: 600;
+        letter-spacing: 0.25em; text-transform: uppercase;
+        text-align: center;
+        opacity: 0;
+      }
+
+      /* Cursor */
+      #cursor {
+        position: absolute;
+        width: 28px; height: 28px;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 100;
+      }
+      #cursor::before {
+        content: "";
+        position: absolute;
+        width: 0; height: 0;
+        border-left: 16px solid #fff;
+        border-bottom: 14px solid transparent;
+        transform: rotate(-15deg);
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+      }
+      /* Selected highlight overlay (animated to specific positions) */
+      .sel-overlay {
+        position: absolute;
+        opacity: 0; pointer-events: none;
+        background: var(--heading); color: #fff;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        font-family: "Inter", sans-serif;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 60;
+      }
+
+      /* Confirmation overlay */
+      #resa-conf {
+        position: absolute; left: 590px; top: 145px;
+        width: 740px; min-height: 900px;
+        background: rgba(250, 247, 240, 0.98);
+        backdrop-filter: blur(8px);
+        border-radius: 16px;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        opacity: 0;
+        text-align: center;
+        padding: 60px;
+        box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+      }
+      #conf-check {
+        width: 130px; height: 130px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--gold), var(--gold-2));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 80px; color: #fff;
+        margin-bottom: 32px;
+        opacity: 0;
+        box-shadow: 0 20px 50px rgba(212, 165, 116, 0.4);
+      }
+      #conf-t {
+        font-family: "Playfair Display", serif;
+        font-size: 44px; color: var(--heading);
+        margin-bottom: 14px; opacity: 0;
+      }
+      #conf-p {
+        font-size: 18px; color: var(--ink); opacity: 0;
+      }
+
+      /* ─── ACT 3d NOTIFICATIONS ─── */
+      .notif-stage-l {
+        position: absolute;
+        left: 0; top: 0; width: 50%; height: 100%;
+        background: rgba(212, 165, 116, 0.04);
+        border-right: 1px solid rgba(212, 165, 116, 0.2);
+        opacity: 0;
+      }
+      .notif-stage-r {
+        position: absolute;
+        right: 0; top: 0; width: 50%; height: 100%;
+        background: rgba(107, 163, 107, 0.04); opacity: 0;
+      }
+      #nlabel-admin {
+        position: absolute; left: 100px; top: 100px;
+        font-family: "Inter", sans-serif;
+        font-size: 14px; font-weight: 600;
+        letter-spacing: 0.4em; text-transform: uppercase;
+        color: var(--gold); opacity: 0;
+      }
+      #nlabel-client {
+        position: absolute; right: 100px; top: 100px;
+        font-family: "Inter", sans-serif;
+        font-size: 14px; font-weight: 600;
+        letter-spacing: 0.4em; text-transform: uppercase;
+        color: var(--green); text-align: right; opacity: 0;
+      }
+      .notif-card {
+        position: absolute;
+        background: rgba(255,255,255,0.06);
+        border-radius: 14px;
+        backdrop-filter: blur(10px);
+        padding: 28px 32px;
+        display: flex; gap: 20px; align-items: center;
+        opacity: 0; width: 760px;
+      }
+      #notif-admin { left: 80px; top: 380px; border: 1px solid rgba(212, 165, 116, 0.5); }
+      #notif-client { right: 80px; top: 380px; border: 1px solid rgba(107, 163, 107, 0.5); }
+      .notif-icon {
+        width: 64px; height: 64px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 30px; color: #fff;
+        flex-shrink: 0;
+      }
+      .notif-icon.gold { background: var(--gold); }
+      .notif-icon.green { background: var(--green); }
+      .notif-body { flex: 1; }
+      .notif-from {
+        font-size: 11px; font-weight: 600;
+        letter-spacing: 0.25em; text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .notif-from.gold { color: var(--gold); }
+      .notif-from.green { color: var(--green); }
+      .notif-subj {
+        font-family: "Playfair Display", serif;
+        font-size: 22px; color: #fff; margin-bottom: 4px;
+      }
+      .notif-prev { font-size: 13px; color: rgba(255,255,255,0.55); }
+
+      #decision-card {
+        position: absolute;
+        left: 410px; top: 640px; width: 1100px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(212, 165, 116, 0.4);
+        border-radius: 14px;
+        backdrop-filter: blur(10px);
+        padding: 28px 36px; opacity: 0;
+      }
+      .decision-q {
+        font-family: "Playfair Display", serif;
+        font-size: 26px; color: #fff;
+        text-align: center; margin-bottom: 20px;
+      }
+      .decision-btns { display: flex; gap: 14px; }
+      .dbtn {
+        flex: 1; padding: 20px;
+        border-radius: 10px;
+        font-family: "Inter", sans-serif;
+        font-size: 15px; font-weight: 700;
+        letter-spacing: 0.25em; text-transform: uppercase;
+        text-align: center;
+      }
+      .dbtn.accept { background: var(--green); color: #fff; }
+      .dbtn.refuse {
+        background: transparent; color: rgba(255,255,255,0.7);
+        border: 1px solid rgba(255,255,255,0.25);
+      }
+
+      /* ─── ACT 4 FEATURE BLOCKS ─── */
+      .feat-icon {
+        position: absolute; left: 890px; top: 240px;
+        width: 140px; height: 140px;
+        background: linear-gradient(135deg, var(--gold), var(--gold-2));
+        border-radius: 32px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 72px; color: #fff;
+        opacity: 0;
+        box-shadow: 0 20px 60px rgba(212, 165, 116, 0.4);
+      }
+      .feat-tag {
+        position: absolute; left: 260px; top: 420px;
+        width: 1400px; text-align: center;
+        font-family: "Inter", sans-serif;
+        font-size: 16px; font-weight: 600;
+        color: var(--gold); letter-spacing: 0.4em;
+        text-transform: uppercase; opacity: 0;
+      }
+      .feat-h {
+        position: absolute; left: 110px; top: 480px;
+        width: 1700px; text-align: center;
+        font-family: "Playfair Display", serif;
+        font-size: 88px; color: #fff;
+        line-height: 1.05; letter-spacing: -0.02em;
+        opacity: 0;
+      }
+      .feat-h em { color: var(--gold); font-style: italic; }
+      .feat-s {
+        position: absolute; left: 260px; top: 660px;
+        width: 1400px; text-align: center;
+        font-size: 28px; color: rgba(255,255,255,0.7);
+        font-weight: 300; line-height: 1.5; opacity: 0;
+      }
+      .feat-b {
+        position: absolute; left: 510px; top: 820px;
+        width: 900px; text-align: center; opacity: 0;
+      }
+      .feat-b span {
+        display: inline-block;
+        background: rgba(212, 165, 116, 0.15);
+        border: 1px solid rgba(212, 165, 116, 0.4);
+        padding: 16px 32px; border-radius: 30px;
+        font-size: 18px; color: var(--gold);
+        font-weight: 500; letter-spacing: 0.1em;
+      }
+
+      /* ─── ENHANCED FEATURE BLOCKS ─── */
+      /* Phone mockup */
+      .phone {
+        position: absolute;
+        background: #1a1a1f;
+        border-radius: 48px;
+        padding: 16px;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 2px rgba(212, 165, 116, 0.15);
+        opacity: 0;
+      }
+      .phone-notch {
+        position: absolute; top: 14px; left: 50%;
+        margin-left: -55px;
+        width: 110px; height: 26px;
+        background: #1a1a1f; border-radius: 0 0 18px 18px;
+        z-index: 10;
+      }
+      .phone-screen {
+        width: 100%; height: 100%;
+        background: #fafaf7;
+        border-radius: 36px;
+        overflow: hidden;
+        padding: 50px 22px 22px;
+        color: var(--heading);
+        position: relative;
+      }
+      .phone-statusbar {
+        display: flex; justify-content: space-between;
+        font-family: "Inter", sans-serif;
+        font-size: 12px; font-weight: 600;
+        color: var(--heading);
+        margin-bottom: 12px;
+      }
+
+      /* F1 — Phone with email reminder */
+      .email-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      }
+      .email-from {
+        font-size: 10px; font-weight: 600;
+        color: var(--gold); letter-spacing: 0.2em;
+        text-transform: uppercase; margin-bottom: 8px;
+      }
+      .email-subj {
+        font-family: "Playfair Display", serif;
+        font-size: 18px; color: var(--heading);
+        margin-bottom: 8px; line-height: 1.2;
+      }
+      .email-body {
+        font-size: 12px; color: var(--ink);
+        line-height: 1.5; margin-bottom: 14px;
+      }
+      .email-btn {
+        background: var(--gold); color: #fff;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 11px; font-weight: 600;
+        letter-spacing: 0.15em; text-transform: uppercase;
+        text-align: center;
+      }
+      .email-time {
+        font-size: 10px; color: var(--muted);
+        margin-top: 12px;
+        text-align: center;
+        letter-spacing: 0.15em; text-transform: uppercase;
+      }
+
+      /* Big stat callout */
+      .stat-big {
+        position: absolute;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(212, 165, 116, 0.4);
+        border-radius: 16px;
+        padding: 36px 50px;
+        text-align: center;
+        opacity: 0;
+      }
+      .stat-big .num {
+        font-family: "Playfair Display", serif;
+        font-size: 130px;
+        background: linear-gradient(135deg, var(--gold), #f0c97a);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 0.95;
+        font-weight: 600;
+      }
+      .stat-big .lbl {
+        font-size: 14px; font-weight: 600;
+        color: var(--gold);
+        letter-spacing: 0.3em; text-transform: uppercase;
+        margin-top: 14px;
+      }
+
+      /* F2 — Timeline */
+      .timeline {
+        position: absolute;
+        left: 160px; top: 420px;
+        width: 1600px; height: 240px;
+        opacity: 0;
+      }
+      /* Track + fill : ligne horizontale qui TRAVERSE le centre des 3 dots dorés (28px ø)
+         - x : centres des dots à 220 / 800 / 1380 (timeline-event width 280, dot margin auto)
+         - y : dot top à 0, dot center à y=14 → track à y=13 pour être centré sur le dot */
+      .timeline-track {
+        position: absolute;
+        left: 220px; width: 1160px;
+        top: 13px;
+        height: 2px;
+        background: rgba(255,255,255,0.25);
+        z-index: 0;
+      }
+      .timeline-fill {
+        position: absolute;
+        left: 220px; width: 1160px;
+        top: 13px;
+        height: 2px;
+        background: var(--gold);
+        transform-origin: left;
+        transform: scaleX(0);
+        z-index: 1;
+      }
+      .timeline-event .dot-big {
+        position: relative;
+        z-index: 5;  /* devant la ligne pour que la ligne PASSE derrière les dots */
+      }
+      .timeline-event {
+        position: absolute;
+        top: 0;
+        width: 280px;
+        text-align: center;
+        opacity: 0;
+      }
+      #tle-1 { left: 80px; }
+      #tle-2 { left: 660px; }
+      #tle-3 { left: 1240px; }
+      .timeline-event .dot-big {
+        width: 28px; height: 28px;
+        background: var(--gold);
+        border-radius: 50%;
+        margin: 0 auto 12px;
+        box-shadow: 0 0 0 6px rgba(212, 165, 116, 0.25);
+      }
+      .timeline-event .lbl {
+        font-family: "Inter", sans-serif;
+        font-size: 12px; font-weight: 600;
+        color: var(--gold);
+        letter-spacing: 0.25em; text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .timeline-event .text {
+        font-family: "Playfair Display", serif;
+        font-size: 24px; color: #fff;
+        line-height: 1.2;
+        margin-bottom: 8px;
+      }
+      .timeline-event .time {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px; color: rgba(255,255,255,0.5);
+      }
+      .booking-card-mini {
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 10px;
+        padding: 14px;
+        margin-top: 14px;
+        text-align: left;
+      }
+      .booking-card-mini.cancelled {
+        background: rgba(217, 117, 97, 0.1);
+        border-color: rgba(217, 117, 97, 0.4);
+      }
+      .booking-card-mini.new {
+        background: rgba(107, 163, 107, 0.1);
+        border-color: rgba(107, 163, 107, 0.4);
+      }
+      .bcm-name {
+        font-family: "Playfair Display", serif;
+        font-size: 16px; color: #fff;
+        margin-bottom: 4px;
+      }
+      .bcm-meta {
+        font-size: 11px; color: rgba(255,255,255,0.55);
+        font-family: "Inter", sans-serif;
+      }
+      .bcm-tag {
+        display: inline-block;
+        padding: 3px 8px; margin-top: 6px;
+        font-size: 9px; font-weight: 700;
+        letter-spacing: 0.15em; text-transform: uppercase;
+        border-radius: 4px;
+      }
+      .bcm-tag.x { background: rgba(217, 117, 97, 0.25); color: #e89989; }
+      .bcm-tag.n { background: rgba(107, 163, 107, 0.25); color: #92cc92; }
+
+      /* F3 — Google review card + stars */
+      .greview {
+        position: absolute;
+        background: #fff;
+        border-radius: 16px;
+        padding: 28px 32px;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+        color: var(--heading);
+        width: 540px;
+        opacity: 0;
+      }
+      .greview-head {
+        display: flex; gap: 14px; align-items: center;
+        margin-bottom: 20px;
+      }
+      .greview-google {
+        width: 40px; height: 40px;
+        background: #fff;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Inter", sans-serif;
+        font-weight: 700; font-size: 22px;
+        background: linear-gradient(135deg, #4285f4, #34a853, #fbbc05, #ea4335);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        box-shadow: inset 0 0 0 2px #e5e5e5;
+      }
+      .greview-name {
+        font-family: "Playfair Display", serif;
+        font-size: 22px; color: var(--heading);
+      }
+      .greview-stars {
+        display: flex; gap: 4px;
+        font-size: 32px;
+        margin-bottom: 12px;
+      }
+      .greview-stars .s {
+        color: var(--line);
+      }
+      .greview-stars .s.on {
+        color: #fbbc05;
+      }
+      .greview-quote {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 18px; color: var(--heading);
+        line-height: 1.4;
+        margin-bottom: 12px;
+      }
+      .greview-author {
+        font-size: 13px; color: var(--ink);
+        font-weight: 500;
+      }
+
+      /* Big star animation */
+      .star-burst {
+        position: absolute;
+        opacity: 0;
+        font-size: 90px;
+        line-height: 1;
+        color: #fbbc05;
+        filter: drop-shadow(0 0 20px rgba(251, 188, 5, 0.5));
+      }
+
+      /* F4 — Admin calendar mockup */
+      .admin-cal-screen {
+        background: #fafaf7;
+        border-radius: 16px;
+        padding: 18px;
+      }
+      .admin-cal-head {
+        font-family: "Playfair Display", serif;
+        font-size: 20px; color: var(--heading);
+        text-align: center; margin-bottom: 14px;
+      }
+      .admin-cal-tag {
+        font-size: 10px; font-weight: 600;
+        color: var(--gold); letter-spacing: 0.25em;
+        text-transform: uppercase; text-align: center;
+        margin-bottom: 12px;
+      }
+      .admin-cal-section {
+        margin-bottom: 14px;
+      }
+      .admin-cal-section .sect-lbl {
+        font-size: 10px; font-weight: 500;
+        color: var(--ink); letter-spacing: 0.2em;
+        text-transform: uppercase; margin-bottom: 8px;
+      }
+      .admin-slots {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .admin-slot {
+        padding: 8px; text-align: center;
+        font-size: 13px;
+        background: rgba(107, 163, 107, 0.15);
+        color: var(--green);
+        border-radius: 6px;
+        border: 1px solid rgba(107, 163, 107, 0.3);
+      }
+      .admin-slot.blocked {
+        background: rgba(217, 117, 97, 0.18);
+        color: var(--red);
+        border-color: rgba(217, 117, 97, 0.4);
+        text-decoration: line-through;
+      }
+      .admin-block-btn {
+        background: var(--red);
+        color: #fff;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 11px; font-weight: 700;
+        letter-spacing: 0.2em; text-transform: uppercase;
+        text-align: center;
+      }
+      .admin-block-btn.pressed {
+        background: var(--gold);
+      }
+
+      /* Client notif fan-out cards */
+      .client-notif {
+        position: absolute;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 12px;
+        padding: 14px 18px;
+        backdrop-filter: blur(8px);
+        opacity: 0;
+        width: 340px;
+      }
+      .client-notif .cn-icon {
+        display: inline-block;
+        width: 28px; height: 28px;
+        background: var(--red);
+        border-radius: 50%;
+        text-align: center; line-height: 28px;
+        color: #fff; font-size: 14px;
+        margin-right: 10px;
+        vertical-align: middle;
+      }
+      .client-notif .cn-text {
+        display: inline-block;
+        vertical-align: middle;
+      }
+      .client-notif .cn-name {
+        font-family: "Playfair Display", serif;
+        font-size: 16px; color: #fff;
+      }
+      .client-notif .cn-sub {
+        font-size: 11px; color: rgba(255,255,255,0.55);
+      }
+
+      /* ─── ACT 5 CLOSING ─── */
+      #end-block {
+        position: absolute; left: 110px; top: 200px;
+        width: 1700px; text-align: center; opacity: 0;
+      }
+      #end-pre {
+        font-size: 18px; font-weight: 500;
+        color: var(--gold); letter-spacing: 0.4em;
+        text-transform: uppercase; margin-bottom: 24px;
+      }
+      #end-price {
+        font-family: "Playfair Display", serif;
+        font-size: 260px;
+        background: linear-gradient(135deg, var(--gold) 0%, #f0c97a 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 600;
+        line-height: 0.9; letter-spacing: -0.04em;
+        margin-bottom: 8px;
+      }
+      #end-price small {
+        font-size: 56px;
+        background: linear-gradient(135deg, var(--gold) 0%, #f0c97a 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      #end-price-l {
+        font-size: 24px; color: rgba(255,255,255,0.5);
+        letter-spacing: 0.4em; text-transform: uppercase;
+        margin-bottom: 60px;
+      }
+      #end-quote {
+        font-family: "Playfair Display", serif;
+        font-size: 56px; font-style: italic;
+        color: #fff; line-height: 1.3;
+        margin-bottom: 40px; opacity: 0;
+      }
+      #end-quote em { color: var(--gold); font-style: italic; }
+      #end-sign {
+        font-family: "Inter", sans-serif;
+        font-size: 18px; color: rgba(255,255,255,0.5);
+        letter-spacing: 0.3em; text-transform: uppercase;
+        opacity: 0;
+      }
+
+      /* ═══════════════════════════════════════════════════ */
+      /* INNOVATIONS — ATMOSPHERE + EFFECTS                  */
+      /* ═══════════════════════════════════════════════════ */
+
+      /* ── Film grain via SVG turbulence ── */
+      #film-grain {
+        position: absolute; inset: 0;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.12 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+        opacity: 0.18;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+        z-index: 200;
+      }
+
+      /* ── Bokeh particles ── */
+      .bokeh {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(212, 165, 116, 0.45) 0%, transparent 70%);
+        filter: blur(20px);
+        pointer-events: none;
+      }
+      #bk-1 { left: 180px; top: 120px; width: 220px; height: 220px; }
+      #bk-2 { left: 1500px; top: 80px; width: 280px; height: 280px; opacity: 0.6; }
+      #bk-3 { left: 400px; top: 760px; width: 200px; height: 200px; opacity: 0.5; }
+      #bk-4 { left: 1300px; top: 800px; width: 240px; height: 240px; }
+      #bk-5 { left: 800px; top: 480px; width: 160px; height: 160px; opacity: 0.4; }
+      #bk-6 { left: 1620px; top: 420px; width: 180px; height: 180px; opacity: 0.5; }
+      #bk-7 { left: 60px; top: 460px; width: 140px; height: 140px; opacity: 0.4; }
+
+      /* ── Light leaks ── */
+      .light-leak {
+        position: absolute;
+        pointer-events: none;
+        mix-blend-mode: screen;
+      }
+      #ll-1 {
+        left: -200px; top: -100px;
+        width: 800px; height: 800px;
+        background: radial-gradient(ellipse, rgba(255, 200, 130, 0.18) 0%, transparent 60%);
+      }
+      #ll-2 {
+        right: -300px; top: 400px;
+        width: 900px; height: 600px;
+        background: radial-gradient(ellipse, rgba(255, 180, 100, 0.12) 0%, transparent 60%);
+      }
+
+      /* ── Marker highlight — background-size animated for true highlighter feel ── */
+      .marker {
+        display: inline;
+        background-image: linear-gradient(105deg, rgba(212, 165, 116, 0.55) 0%, rgba(240, 201, 122, 0.75) 100%);
+        background-repeat: no-repeat;
+        background-position: 0% 88%;
+        background-size: 0% 38%;
+        padding: 0 6px;
+        margin: 0 -2px;
+        border-radius: 2px 8px 4px 2px;
+      }
+      .mk-bar { display: none; }  /* legacy, replaced by background-size animation */
+
+      /* ── Split-flap board ── */
+      .flap-board {
+        display: inline-flex;
+        gap: 8px;
+        perspective: 400px;
+      }
+      .flap-digit {
+        position: relative;
+        width: 130px; height: 180px;
+        background: #14110d;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.5), inset 0 -2px 8px rgba(0,0,0,0.3);
+      }
+      .flap-digit.small { width: 80px; height: 120px; }
+      .flap-digit.comma {
+        width: 30px; background: transparent; box-shadow: none;
+      }
+      .flap-digit.euro {
+        width: 90px; background: #14110d;
+      }
+      .flap-digit::after {
+        content: "";
+        position: absolute;
+        left: 0; right: 0; top: 50%;
+        height: 2px; background: rgba(0,0,0,0.6);
+        z-index: 5;
+      }
+      .flap-num {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Playfair Display", serif;
+        font-size: 130px; font-weight: 600;
+        color: var(--gold);
+        background: linear-gradient(180deg, #1a1410 0%, #14110d 100%);
+        text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      }
+      .flap-digit.comma .flap-num,
+      .flap-digit.euro .flap-num { color: var(--gold); }
+      .flap-digit.small .flap-num { font-size: 90px; }
+      .flap-num.flip {
+        animation: flap-flip 0.6s cubic-bezier(0.6, 0, 0.4, 1);
+        transform-origin: top center;
+      }
+      @keyframes flap-flip {
+        0% { transform: rotateX(0deg); }
+        50% { transform: rotateX(-90deg); }
+        51% { transform: rotateX(90deg); }
+        100% { transform: rotateX(0deg); }
+      }
+
+      /* ── Price comparison chart (restructured: value top, bar middle, label bottom) ── */
+      #price-chart {
+        position: absolute;
+        left: 460px; top: 480px;
+        width: 1000px; height: 460px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 60px;
+        opacity: 0;
+      }
+      .price-bar {
+        position: relative;
+        width: 100%; height: 100%;
+      }
+      .price-bar .pb-bar {
+        position: absolute;
+        bottom: 50px;            /* gap pour le label en dessous */
+        left: 15%; right: 15%;
+        border-radius: 10px 10px 0 0;
+        transform-origin: bottom;
+        transform: scaleY(0);
+      }
+      .price-bar.bad .pb-bar  { height: 280px; background: linear-gradient(180deg, #d97561, #a04a3a); }
+      .price-bar.bad .pb-bar.tall { height: 320px; }
+      .price-bar.good .pb-bar { height: 110px; background: linear-gradient(180deg, var(--gold) 0%, #f0c97a 50%, var(--gold-2) 100%); }
+      .price-bar .pb-val {
+        position: absolute;
+        left: 0; right: 0;
+        text-align: center;
+        font-family: "Playfair Display", serif;
+        font-size: 56px;
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        line-height: 1;
+      }
+      /* Value sits 16px ABOVE the top of the bar — calculé par bar height + bottom offset */
+      .price-bar.bad        .pb-val { bottom: 348px; }  /* 50 (bottom) + 280 (h) + 18 (gap) */
+      .price-bar.bad.tall   .pb-val { bottom: 388px; }  /* 50 + 320 + 18 */
+      .price-bar.good       .pb-val {
+        bottom: 178px;                                  /* 50 + 110 + 18 */
+        color: #f0c97a;
+        font-size: 68px;
+        text-shadow: 0 4px 24px rgba(0,0,0,0.6), 0 0 32px rgba(212, 165, 116, 0.4);
+      }
+      .price-bar .pb-name {
+        position: absolute;
+        bottom: 10px;
+        left: 0; right: 0;
+        text-align: center;
+        font-family: "Inter", sans-serif;
+        font-size: 16px; font-weight: 700;
+        color: rgba(255,255,255,0.7);
+        letter-spacing: 0.2em; text-transform: uppercase;
+      }
+      .price-bar.good .pb-name { color: var(--gold); }
+
+      /* ── Confetti ── */
+      .confetto {
+        position: absolute;
+        width: 12px; height: 12px;
+        pointer-events: none;
+        opacity: 0;
+      }
+      .confetto.c1 { background: var(--gold); }
+      .confetto.c2 { background: #f0c97a; }
+      .confetto.c3 { background: #fff; }
+      .confetto.c4 { background: var(--gold-2); border-radius: 50%; }
+      .confetto.tri {
+        background: transparent;
+        width: 0; height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+        border-bottom: 12px solid var(--gold);
+      }
+
+      /* ── iPhone Dynamic Island ── */
+      .dyn-island {
+        position: absolute;
+        background: #000;
+        border-radius: 30px;
+        opacity: 0;
+        overflow: hidden;
+        display: flex; align-items: center;
+        padding: 0 18px;
+        gap: 12px;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+      }
+      .di-icon {
+        width: 32px; height: 32px;
+        background: var(--gold);
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px; color: #fff;
+      }
+      .di-text { flex: 1; }
+      .di-from {
+        font-family: "Inter", sans-serif;
+        font-size: 10px; color: var(--gold);
+        letter-spacing: 0.2em; text-transform: uppercase;
+        font-weight: 600;
+      }
+      .di-subj {
+        font-family: "Inter", sans-serif;
+        font-size: 13px; color: #fff;
+        font-weight: 500;
+      }
+
+      /* ── Radio waves ── */
+      .radio-wave {
+        position: absolute;
+        border: 2px solid var(--gold);
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      /* ── Star sweep mask ── */
+      .star-sweep {
+        position: relative; display: inline-block;
+        color: #e5e5e5;
+        overflow: hidden;
+      }
+      .star-sweep::before {
+        content: attr(data-char);
+        position: absolute; left: 0; top: 0;
+        color: #fbbc05;
+        clip-path: inset(0 100% 0 0);
+      }
+
+      /* ── Apple Watch frame ── */
+      .watch-frame {
+        position: absolute;
+        width: 180px; height: 220px;
+        background: #1a1a1f;
+        border-radius: 40px;
+        padding: 14px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 3px rgba(80, 80, 90, 0.4);
+        opacity: 0;
+      }
+      .watch-crown {
+        position: absolute; right: -10px; top: 60px;
+        width: 12px; height: 40px;
+        background: #2a2a2f;
+        border-radius: 4px;
+      }
+      .watch-screen {
+        width: 100%; height: 100%;
+        background: #000;
+        border-radius: 28px;
+        padding: 16px;
+        color: #fff;
+        position: relative;
+      }
+      .watch-time {
+        font-family: "Inter", sans-serif;
+        font-size: 11px; color: var(--gold);
+        font-weight: 600;
+      }
+      .watch-from {
+        font-family: "Inter", sans-serif;
+        font-size: 9px; color: var(--gold);
+        letter-spacing: 0.15em; text-transform: uppercase;
+        margin-top: 12px;
+      }
+      .watch-msg {
+        font-family: "Inter", sans-serif;
+        font-size: 12px; color: #fff;
+        margin-top: 4px;
+        line-height: 1.3;
+      }
+
+      /* ── Floor plan ── */
+      #floor-plan {
+        position: absolute;
+        left: 80px; top: 220px;
+        width: 480px; height: 700px;
+        opacity: 0;
+        filter: blur(1px);
+      }
+      .table-dot {
+        position: absolute;
+        border: 1.5px solid rgba(255,255,255,0.12);
+        border-radius: 6px;
+        background: rgba(255,255,255,0.04);
+      }
+      .table-dot.hot {
+        background: rgba(212, 165, 116, 0.5);
+        border-color: var(--gold);
+        box-shadow: 0 0 24px rgba(212, 165, 116, 0.6);
+      }
+
+      /* ── Signature SVG ── */
+      #signature {
+        position: absolute;
+        left: 50%; transform: translateX(-50%);
+        bottom: 80px;
+        width: 380px; height: 100px;
+        opacity: 0;
+      }
+      #signature path {
+        fill: none;
+        stroke: var(--gold);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1200;
+        stroke-dashoffset: 1200;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"
+         data-composition-id="main"
+         data-start="0" data-duration="95"
+         data-width="1920" data-height="1080">
+
+      <!-- Persistent layers -->
+      <div id="bg-base"      class="clip" data-start="0" data-duration="95" data-track-index="0"></div>
+      <div id="bg-redflash"  class="clip" data-start="0" data-duration="95" data-track-index="1"></div>
+      <div id="bg-goldflash" class="clip" data-start="0" data-duration="95" data-track-index="2"></div>
+
+      <!-- ── Atmosphere: light leaks + bokeh ── -->
+      <div id="ll-1" class="light-leak clip" data-start="0" data-duration="95" data-track-index="63"></div>
+      <div id="ll-2" class="light-leak clip" data-start="0" data-duration="95" data-track-index="64"></div>
+      <div id="bk-1" class="bokeh clip" data-start="0" data-duration="95" data-track-index="65"></div>
+      <div id="bk-2" class="bokeh clip" data-start="0" data-duration="95" data-track-index="66"></div>
+      <div id="bk-3" class="bokeh clip" data-start="0" data-duration="95" data-track-index="67"></div>
+      <div id="bk-4" class="bokeh clip" data-start="0" data-duration="95" data-track-index="68"></div>
+      <div id="bk-5" class="bokeh clip" data-start="0" data-duration="95" data-track-index="69"></div>
+      <div id="bk-6" class="bokeh clip" data-start="0" data-duration="95" data-track-index="70"></div>
+      <div id="bk-7" class="bokeh clip" data-start="0" data-duration="95" data-track-index="71"></div>
+
+      <!-- Film grain overlay (z-200, mix-blend overlay, ON TOP of everything) -->
+      <div id="film-grain" class="clip" data-start="0" data-duration="95" data-track-index="72"></div>
+
+      <!-- ── ACT 1A — HOOK question (0-1.8s) ── -->
+      <div id="hook-1" class="clip" data-start="0.1" data-duration="1.9" data-track-index="3">
+        <div id="hook-pre">Vous payez combien ?</div>
+        <div class="hook-q">Vraiment <em id="hook-em" class="struck">150€/mois</em></div>
+        <div class="hook-q">pour être déçu&nbsp;?</div>
+      </div>
+
+      <!-- ── ACT 1B — Chart only (1.8-3.9s) — emphasis "moins cher" ── -->
+      <div id="chart-headline" class="clip" data-start="1.8" data-duration="2.1" data-track-index="4"
+           style="position: absolute; left: 160px; top: 200px; width: 1600px; text-align: center;
+                  font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 600;
+                  color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase;
+                  opacity: 0;">L'écart parle pour nous</div>
+
+      <div id="chart-claim" class="clip" data-start="2.0" data-duration="1.9" data-track-index="73"
+           style="position: absolute; left: 160px; top: 250px; width: 1600px; text-align: center;
+                  font-family: 'Playfair Display', serif; font-size: 88px; color: #fff;
+                  line-height: 1.05; letter-spacing: -0.02em; opacity: 0;">
+        3× <em style="color: var(--gold); font-style: italic;">moins cher</em>
+      </div>
+
+      <div id="price-chart" class="clip" data-start="2.2" data-duration="1.7" data-track-index="83">
+        <div class="price-bar bad">
+          <span class="pb-val">149€</span>
+          <div class="pb-bar" id="pbar-1"></div>
+          <span class="pb-name">Zenchef</span>
+        </div>
+        <div class="price-bar bad">
+          <span class="pb-val">169€</span>
+          <div class="pb-bar tall" id="pbar-2"></div>
+          <span class="pb-name">TheFork</span>
+        </div>
+        <div class="price-bar good">
+          <span class="pb-val">49,99€</span>
+          <div class="pb-bar" id="pbar-3"></div>
+          <span class="pb-name">Booking Resto</span>
+        </div>
+      </div>
+
+      <!-- Hidden — legacy element kept for backward references (zero duration) -->
+      <div id="competitors" style="display: none;"></div>
+
+      <div id="our-pricing" class="clip" data-start="3.9" data-duration="3.0" data-track-index="5">
+        <div id="our-pre">Nous, on vous propose</div>
+        <div id="our-promise">La même chose. <em class="marker" id="mk-mieux">En mieux.<span class="mk-bar"></span></em></div>
+
+        <!-- ── INNOVATION: Split-flap board ── -->
+        <div class="flap-board" id="flap-price" style="margin: 30px auto; justify-content: center; display: inline-flex;">
+          <div class="flap-digit" id="fd-1"><div class="flap-num">4</div></div>
+          <div class="flap-digit" id="fd-2"><div class="flap-num">9</div></div>
+          <div class="flap-digit comma" id="fd-3"><div class="flap-num">,</div></div>
+          <div class="flap-digit small" id="fd-4"><div class="flap-num">9</div></div>
+          <div class="flap-digit small" id="fd-5"><div class="flap-num">9</div></div>
+          <div class="flap-digit euro" id="fd-6"><div class="flap-num">€</div></div>
+        </div>
+
+        <div id="our-price-l">par mois · tout compris</div>
+      </div>
+      <div id="chip-1" class="chip clip" data-start="4.8" data-duration="2.1" data-track-index="6">Sans commission</div>
+      <div id="chip-2" class="chip clip" data-start="5.1" data-duration="1.8" data-track-index="7">Sans engagement</div>
+
+      <!-- ── ACT 2 VALUE PROPS (7-14s) ── -->
+      <div id="vp-title" class="clip" data-start="7.0" data-duration="6.8" data-track-index="8">Ce qu'on vous met dans la valise</div>
+      <div id="vp-1" class="vp-row clip" data-start="7.4" data-duration="6.4" data-track-index="9">
+        <div class="vp-num">01</div>
+        <div class="vp-text">Un site qui vous <strong>ressemble</strong>, dans l'air du temps.</div>
+      </div>
+      <div id="vp-2" class="vp-row clip" data-start="7.7" data-duration="6.1" data-track-index="10">
+        <div class="vp-num">02</div>
+        <div class="vp-text">Un module de <strong>réservation complet</strong>, sans commission.</div>
+      </div>
+      <div id="vp-3" class="vp-row clip" data-start="8.0" data-duration="5.8" data-track-index="11">
+        <div class="vp-num">03</div>
+        <div class="vp-text">Un admin pour <strong>tout gérer</strong>, l'œil sur tout en direct.</div>
+      </div>
+      <div id="vp-4" class="vp-row clip" data-start="8.3" data-duration="5.5" data-track-index="12">
+        <div class="vp-num">04</div>
+        <div class="vp-text">Plus de stress. Plus de <strong>facture qui pique</strong>.</div>
+      </div>
+
+      <!-- ── ACT 3a SITE CUSTOMIZATION (13.8-21s) — 8 SKINS RAPID FIRE ── -->
+      <div id="demo-label" class="demo-label clip" data-start="13.8" data-duration="7.0" data-track-index="13">Démo</div>
+      <div id="demo-h"     class="demo-h clip"     data-start="13.8" data-duration="7.0" data-track-index="14">Un site, infinies déclinaisons</div>
+      <div id="browser-frame" class="browser clip" data-start="14.0" data-duration="6.8" data-track-index="15">
+        <div class="browser-bar">
+          <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          <div class="url" id="b-url">www.votre-restaurant.fr</div>
+        </div>
+        <div class="skin s1" id="skin-1">
+          <div class="nav-mini">
+            <div class="brand" style="color: #1a1410;">La Maison Jaune</div>
+            <div class="links" style="color: #1a1410;"><span>Menu</span><span>Réserver</span><span>Contact</span></div>
+          </div>
+          <h2 class="accent">Un dîner. Une histoire.</h2>
+          <p>Bistronomique · Bordeaux</p>
+          <div class="cta">Réserver une table</div>
+        </div>
+        <div class="skin s2" id="skin-2">
+          <div class="nav-mini">
+            <div class="brand" style="color: #2a1f1a;">Trattoria Sole</div>
+            <div class="links" style="color: #2a1f1a;"><span>Carta</span><span>Prenotare</span><span>Contatto</span></div>
+          </div>
+          <h2 class="accent">L'Italie à votre table.</h2>
+          <p>Pâtes fraîches · Paris 11e</p>
+          <div class="cta">Prenotare</div>
+        </div>
+        <div class="skin s3" id="skin-3">
+          <div class="nav-mini">
+            <div class="brand" style="color: #f0f5ed;">Le Jardin</div>
+            <div class="links" style="color: #f0f5ed;"><span>Menu</span><span>Réserver</span><span>Contact</span></div>
+          </div>
+          <h2 class="accent">Plant-based.</h2>
+          <p>Bio · Local · Lyon</p>
+          <div class="cta">Découvrir</div>
+        </div>
+        <div class="skin s4" id="skin-4">
+          <div class="nav-mini">
+            <div class="brand" style="color: #1a0f08;">Tako Bar</div>
+            <div class="links" style="color: #1a0f08;"><span>Menu</span><span>Reserve</span><span>Contact</span></div>
+          </div>
+          <h2 class="accent">Tacos &amp; mezcal.</h2>
+          <p>Street food · Marseille</p>
+          <div class="cta">Book a table</div>
+        </div>
+        <div class="skin s5" id="skin-5">
+          <div class="nav-mini">
+            <div class="brand" style="color: #f0f0f8;">Brasserie Lutèce</div>
+            <div class="links" style="color: #f0f0f8;"><span>Menu</span><span>Réserver</span><span>Contact</span></div>
+          </div>
+          <h2 class="accent">Le classique français.</h2>
+          <p>Brasserie historique · Paris 8e</p>
+          <div class="cta">Réserver</div>
+        </div>
+        <div class="skin s6" id="skin-6">
+          <div class="nav-mini">
+            <div class="brand" style="color: #2a1a1f;">Sakura</div>
+            <div class="links" style="color: #2a1a1f;"><span>Menu</span><span>Réserver</span><span>Contact</span></div>
+          </div>
+          <h2 class="accent">Omakase moderne.</h2>
+          <p>Sushi &amp; sake · Nice</p>
+          <div class="cta">Prendre une place</div>
+        </div>
+        <div class="skin s7" id="skin-7">
+          <div class="nav-mini">
+            <div class="brand" style="color: #f5e8d8;">La Cave d'Henri</div>
+            <div class="links" style="color: #f5e8d8;"><span>Carte</span><span>Réserver</span><span>Visite</span></div>
+          </div>
+          <h2 class="accent">Vins natures, plats du marché.</h2>
+          <p>Bar à vins · Toulouse</p>
+          <div class="cta">Réserver</div>
+        </div>
+        <div class="skin s8" id="skin-8">
+          <div class="nav-mini">
+            <div class="brand" style="color: #0a1f1a;">Café Atelier</div>
+            <div class="links" style="color: #0a1f1a;"><span>Menu</span><span>Brunch</span><span>Contact</span></div>
+          </div>
+          <h2 class="accent">Coffee &amp; brunch lab.</h2>
+          <p>Brunch artisanal · Nantes</p>
+          <div class="cta">Réserver</div>
+        </div>
+      </div>
+
+      <!-- ── ACT 3b ADMIN STATS (21-28s) ── -->
+      <div id="admin-h-label" class="demo-label clip" data-start="21.0" data-duration="6.8" data-track-index="16">Espace admin · Live</div>
+      <div id="admin-h"       class="demo-h clip"     data-start="21.0" data-duration="6.8" data-track-index="17">L'œil sur tout, en direct</div>
+      <div id="st-1" class="stat-card clip" data-start="21.4" data-duration="6.4" data-track-index="18">
+        <div class="st-label"><span class="live-dot" id="ld-1"></span>Couverts du jour</div>
+        <div class="st-val"><span id="cnt-1">0</span><small>+4</small></div>
+        <div class="st-sub">Service du soir · 93%</div>
+      </div>
+      <div id="st-2" class="stat-card clip" data-start="21.6" data-duration="6.2" data-track-index="19">
+        <div class="st-label"><span class="live-dot" id="ld-2"></span>Réservations</div>
+        <div class="st-val"><span id="cnt-2">0</span><small>+2</small></div>
+        <div class="st-sub">9 confirmées · 3 en attente</div>
+      </div>
+      <div id="st-3" class="stat-card clip" data-start="21.8" data-duration="6.0" data-track-index="20">
+        <div class="st-label"><span class="live-dot" id="ld-3"></span>Avis Google</div>
+        <div class="st-val"><span id="cnt-3">0</span><small>★</small></div>
+        <div class="st-sub">+18 ce mois-ci</div>
+      </div>
+      <div id="st-4" class="stat-card clip" data-start="22.0" data-duration="5.8" data-track-index="21">
+        <div class="st-label">No-show</div>
+        <div class="st-val" style="font-size:72px;"><span id="cnt-4">0</span><small style="color:var(--green);">−60%</small></div>
+        <div class="st-sub">Grâce aux rappels</div>
+      </div>
+      <div id="st-chart" class="stat-card clip" data-start="22.2" data-duration="5.6" data-track-index="22">
+        <div class="st-label">7 derniers jours · Couverts</div>
+        <div class="chart-bars">
+          <div class="chart-bar" id="b-1" style="height: 35%;"><div class="lbl">Lun</div></div>
+          <div class="chart-bar" id="b-2" style="height: 50%;"><div class="lbl">Mar</div></div>
+          <div class="chart-bar" id="b-3" style="height: 45%;"><div class="lbl">Mer</div></div>
+          <div class="chart-bar" id="b-4" style="height: 65%;"><div class="lbl">Jeu</div></div>
+          <div class="chart-bar" id="b-5" style="height: 80%;"><div class="lbl">Ven</div></div>
+          <div class="chart-bar" id="b-6" style="height: 95%;"><div class="lbl">Sam</div></div>
+          <div class="chart-bar" id="b-7" style="height: 100%;"><div class="lbl">Dim</div></div>
+        </div>
+      </div>
+
+      <!-- ── ACT 3c VERTICAL RESERVATION MODULE (28-44s) ── -->
+      <div id="resa-stage-tag" class="clip" data-start="28.0" data-duration="15.8" data-track-index="23">Module réservation · Vue site réel</div>
+      <div id="resa-stage-h"   class="clip" data-start="28.0" data-duration="15.8" data-track-index="24">Une <em>résa complète</em> en 30 secondes</div>
+
+      <!-- ── INNOVATION: Floor plan in background ── -->
+      <div id="floor-plan" class="clip" data-start="28.8" data-duration="14.6" data-track-index="80">
+        <div class="table-dot" style="left: 30px; top: 40px; width: 70px; height: 50px;"></div>
+        <div class="table-dot" style="left: 130px; top: 40px; width: 50px; height: 50px;"></div>
+        <div class="table-dot" style="left: 220px; top: 40px; width: 80px; height: 50px;"></div>
+        <div class="table-dot" style="left: 340px; top: 40px; width: 60px; height: 50px;"></div>
+        <div class="table-dot" style="left: 30px; top: 130px; width: 60px; height: 80px;"></div>
+        <div class="table-dot" style="left: 120px; top: 130px; width: 80px; height: 80px;"></div>
+        <div class="table-dot" style="left: 240px; top: 130px; width: 60px; height: 80px;"></div>
+        <div class="table-dot" style="left: 340px; top: 130px; width: 60px; height: 80px;"></div>
+        <div class="table-dot hot" id="hot-table" style="left: 30px; top: 250px; width: 80px; height: 60px;"></div>
+        <div class="table-dot" style="left: 140px; top: 250px; width: 50px; height: 60px;"></div>
+        <div class="table-dot" style="left: 230px; top: 250px; width: 70px; height: 60px;"></div>
+        <div class="table-dot" style="left: 340px; top: 250px; width: 60px; height: 60px;"></div>
+        <div class="table-dot" style="left: 30px; top: 350px; width: 70px; height: 70px;"></div>
+        <div class="table-dot" style="left: 140px; top: 350px; width: 90px; height: 70px;"></div>
+        <div class="table-dot" style="left: 270px; top: 350px; width: 60px; height: 70px;"></div>
+        <div class="table-dot" style="left: 30px; top: 450px; width: 110px; height: 50px;"></div>
+        <div class="table-dot" style="left: 170px; top: 450px; width: 60px; height: 50px;"></div>
+        <div class="table-dot" style="left: 260px; top: 450px; width: 80px; height: 50px;"></div>
+        <div class="table-dot" style="left: 30px; top: 540px; width: 50px; height: 60px;"></div>
+        <div class="table-dot" style="left: 110px; top: 540px; width: 60px; height: 60px;"></div>
+        <div class="table-dot" style="left: 200px; top: 540px; width: 80px; height: 60px;"></div>
+        <div class="table-dot" style="left: 310px; top: 540px; width: 90px; height: 60px;"></div>
+      </div>
+
+      <div id="resa-card" class="clip" data-start="28.4" data-duration="15.0" data-track-index="25">
+        <div class="rc-title">Réserver une table</div>
+
+        <div class="rc-section" id="rc-s1">
+          <div class="rc-label">Nombre de couverts</div>
+          <div class="rc-pills">
+            <div class="rc-pill">1</div>
+            <div class="rc-pill">2</div>
+            <div class="rc-pill">3</div>
+            <div class="rc-pill" id="rc-p4">4</div>
+            <div class="rc-pill">5</div>
+            <div class="rc-pill">6</div>
+            <div class="rc-pill">7</div>
+            <div class="rc-pill plus">8+</div>
+          </div>
+        </div>
+
+        <div class="rc-section" id="rc-s2">
+          <div class="rc-label">Date</div>
+          <div class="rc-datebtn" id="rc-date-btn">
+            <span id="rc-date-text">Choisir une date</span>
+            <span class="cal-icon">▢</span>
+          </div>
+        </div>
+
+        <div class="rc-section" id="rc-s3">
+          <div class="rc-label">Créneau · vendredi 16 mai</div>
+          <div class="rc-slot-group">
+            <div class="rc-slot-gl">Midi</div>
+            <div class="rc-slot-row">
+              <div class="rc-slot">12:00</div>
+              <div class="rc-slot">12:15</div>
+              <div class="rc-slot">12:30</div>
+              <div class="rc-slot">12:45</div>
+              <div class="rc-slot">13:00</div>
+              <div class="rc-slot">13:15</div>
+            </div>
+          </div>
+          <div class="rc-slot-group">
+            <div class="rc-slot-gl">Soir</div>
+            <div class="rc-slot-row">
+              <div class="rc-slot">19:30</div>
+              <div class="rc-slot">19:45</div>
+              <div class="rc-slot" id="rc-sl2030">20:30</div>
+              <div class="rc-slot">20:45</div>
+              <div class="rc-slot">21:00</div>
+              <div class="rc-slot">21:15</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rc-form-divider"></div>
+
+        <div class="rc-section" id="rc-s4">
+          <div class="rc-field" id="rc-f1">
+            <div class="rc-field-k">Nom</div>
+            <div class="rc-field-i">Marie Dupont</div>
+          </div>
+          <div class="rc-field" id="rc-f2">
+            <div class="rc-field-k">Email</div>
+            <div class="rc-field-i">marie@email.com</div>
+          </div>
+          <div class="rc-field" id="rc-f3">
+            <div class="rc-field-k">Téléphone</div>
+            <div class="rc-field-i">06 12 34 56 78</div>
+          </div>
+        </div>
+
+        <div class="rc-section" id="rc-s5" style="position: relative;">
+          <div class="rc-allergies">
+            <div class="rc-allergies-h">★ Allergies, intolérances &amp; régimes</div>
+            <div class="rc-allergies-help">Notre chef adapte chaque assiette pour offrir une expérience parfaite.</div>
+            <div class="rc-allergies-input" id="rc-allergies-text">Anniversaire — sans gluten, allergie aux fruits à coque</div>
+            <div id="rc-allergies-pulse"></div>
+          </div>
+        </div>
+
+        <div class="rc-submit" id="rc-submit">Confirmer la réservation</div>
+      </div>
+
+      <!-- Cursor (selection now animated directly on the pill/slot via CSS, no overlay) -->
+      <div id="cursor" class="clip" data-start="29.0" data-duration="12.0" data-track-index="26"></div>
+
+      <!-- Reservation confirmation overlay -->
+      <div id="resa-conf" class="clip" data-start="40.0" data-duration="3.5" data-track-index="29">
+        <div id="conf-check">✓</div>
+        <div id="conf-t">Votre table est confirmée</div>
+        <div id="conf-p">Un email de confirmation vient de partir.</div>
+      </div>
+
+      <!-- ── INNOVATION: Confetti burst from confirmation ── -->
+      <div id="confetti-stage" class="clip" data-start="40.2" data-duration="3.3" data-track-index="74"
+           style="position: absolute; left: 960px; top: 540px; width: 1px; height: 1px; pointer-events: none;">
+        <div class="confetto c1" id="cf-1" style="left: -8px; top: -8px;"></div>
+        <div class="confetto tri" id="cf-2" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c2" id="cf-3" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c4" id="cf-4" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c1" id="cf-5" style="left: -8px; top: -8px;"></div>
+        <div class="confetto tri" id="cf-6" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c3" id="cf-7" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c2" id="cf-8" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c1" id="cf-9" style="left: -8px; top: -8px;"></div>
+        <div class="confetto tri" id="cf-10" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c4" id="cf-11" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c2" id="cf-12" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c1" id="cf-13" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c3" id="cf-14" style="left: -8px; top: -8px;"></div>
+        <div class="confetto tri" id="cf-15" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c1" id="cf-16" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c4" id="cf-17" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c2" id="cf-18" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c1" id="cf-19" style="left: -8px; top: -8px;"></div>
+        <div class="confetto tri" id="cf-20" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c3" id="cf-21" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c2" id="cf-22" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c1" id="cf-23" style="left: -8px; top: -8px;"></div>
+        <div class="confetto c4" id="cf-24" style="left: -8px; top: -8px;"></div>
+      </div>
+
+      <!-- ── ACT 3d NOTIFICATIONS (43.8-50s) ── -->
+      <div id="nstage-l" class="notif-stage-l clip" data-start="43.8" data-duration="6.2" data-track-index="30"></div>
+      <div id="nstage-r" class="notif-stage-r clip" data-start="43.8" data-duration="6.2" data-track-index="31"></div>
+      <div id="nlabel-admin"  class="clip" data-start="44.0" data-duration="6.0" data-track-index="32">Côté admin</div>
+      <div id="nlabel-client" class="clip" data-start="44.0" data-duration="6.0" data-track-index="33">Côté client</div>
+      <!-- ── INNOVATION: Dynamic Island OS notification at top ── -->
+      <div id="dyn-island" class="dyn-island clip" data-start="43.9" data-duration="5.9" data-track-index="75"
+           style="left: 50%; top: 60px; margin-left: -210px; width: 420px; height: 96px;">
+        <div class="di-icon">✉</div>
+        <div class="di-text">
+          <div class="di-from">Booking Resto · maintenant</div>
+          <div class="di-subj">Nouvelle réservation · Marie Dupont</div>
+        </div>
+      </div>
+
+      <div id="notif-admin" class="notif-card clip" data-start="44.2" data-duration="5.8" data-track-index="34">
+        <div class="notif-icon gold">✉</div>
+        <div class="notif-body">
+          <div class="notif-from gold">Booking · à l'instant</div>
+          <div class="notif-subj">🍽 Nouvelle réservation — Marie Dupont</div>
+          <div class="notif-prev">Samedi 20:30 · 2 couverts · à valider</div>
+        </div>
+      </div>
+      <div id="notif-client" class="notif-card clip" data-start="44.3" data-duration="5.7" data-track-index="35">
+        <div class="notif-icon green">✓</div>
+        <div class="notif-body">
+          <div class="notif-from green">Confirmation · à l'instant</div>
+          <div class="notif-subj">Votre demande a bien été reçue</div>
+          <div class="notif-prev">Le restaurant vous confirme dans quelques minutes</div>
+        </div>
+      </div>
+      <div id="decision-card" class="clip" data-start="46.4" data-duration="3.6" data-track-index="36">
+        <div class="decision-q">Le restaurateur décide en un clic</div>
+        <div class="decision-btns">
+          <div class="dbtn accept">✓ Accepter</div>
+          <div class="dbtn refuse">Refuser</div>
+        </div>
+      </div>
+
+      <!-- ── ACT 4a REMINDER (49.8-57.8s) — Phone with email mockup ── -->
+      <div id="f1-tag" class="clip"
+           data-start="50.0" data-duration="7.6" data-track-index="37"
+           style="position: absolute; left: 980px; top: 240px; width: 800px;
+                  font-family: Inter, sans-serif; font-size: 18px; font-weight: 600;
+                  color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase;
+                  opacity: 0;">Rappels intelligents</div>
+      <div id="f1-h" class="clip"
+           data-start="50.2" data-duration="7.4" data-track-index="38"
+           style="position: absolute; left: 980px; top: 290px; width: 800px;
+                  font-family: 'Playfair Display', serif; font-size: 72px; color: #fff;
+                  line-height: 1.05; letter-spacing: -0.02em; opacity: 0;">
+        Plus jamais de <em class="marker" id="mk-f1" style="color: #fff; font-style: italic;">table vide<span class="mk-bar"></span></em>
+      </div>
+      <!-- ── INNOVATION: Apple Watch beside the phone ── -->
+      <div id="f1-watch" class="watch-frame clip"
+           data-start="51.0" data-duration="6.8" data-track-index="76"
+           style="left: 640px; top: 720px;">
+        <div class="watch-crown"></div>
+        <div class="watch-screen">
+          <div class="watch-time">12:00 · Aujourd'hui</div>
+          <div class="watch-from">Booking · Rappel</div>
+          <div class="watch-msg">🍽 Votre table vous attend ce soir à 20:30</div>
+        </div>
+      </div>
+
+      <div id="f1-phone" class="phone clip"
+           data-start="49.8" data-duration="8.0" data-track-index="39"
+           style="left: 240px; top: 180px; width: 360px; height: 740px;">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-statusbar">
+            <span>12:00</span>
+            <span>📶 100%</span>
+          </div>
+          <div class="email-card">
+            <div class="email-from">Booking · à 12h00</div>
+            <div class="email-subj">🍽 Votre table vous attend ce soir !</div>
+            <div class="email-body">
+              Bonjour Marie,<br/>
+              On a hâte de vous accueillir <b>ce soir à 20:30</b> pour 2 personnes.<br/><br/>
+              À tout à l'heure 👋
+            </div>
+            <div class="email-btn">Voir ma réservation</div>
+          </div>
+          <div class="email-time">Reçu il y a 2 secondes</div>
+        </div>
+      </div>
+      <div id="f1-stat" class="stat-big clip"
+           data-start="51.4" data-duration="6.0" data-track-index="40"
+           style="left: 980px; top: 540px; width: 540px;">
+        <div class="num"><span id="f1-num">0</span>%</div>
+        <div class="lbl">de no-show en moins</div>
+      </div>
+      <div id="f1-cta" class="clip"
+           data-start="52.6" data-duration="5.0" data-track-index="41"
+           style="position: absolute; left: 1560px; top: 600px; width: 280px;
+                  font-family: 'Playfair Display', serif; font-size: 22px;
+                  color: rgba(255,255,255,0.7); font-style: italic;
+                  line-height: 1.4; opacity: 0;">
+        Vos clients se souviennent. Vos tables se remplissent.
+      </div>
+
+      <!-- ── ACT 4b CANCEL (57.8-65.8s) — Horizontal timeline ── -->
+      <div id="f2-tag" class="clip"
+           data-start="58.0" data-duration="7.6" data-track-index="42"
+           style="position: absolute; left: 260px; top: 200px; width: 1400px; text-align: center;
+                  font-family: Inter, sans-serif; font-size: 18px; font-weight: 600;
+                  color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase;
+                  opacity: 0;">Annulations fluides</div>
+      <div id="f2-h" class="clip"
+           data-start="58.2" data-duration="7.4" data-track-index="43"
+           style="position: absolute; left: 110px; top: 250px; width: 1700px; text-align: center;
+                  font-family: 'Playfair Display', serif; font-size: 76px; color: #fff;
+                  line-height: 1.05; letter-spacing: -0.02em; opacity: 0;">
+        Une annulation = <em class="marker" id="mk-f2" style="color: #fff; font-style: italic;">une table libérée<span class="mk-bar"></span></em>
+      </div>
+
+      <div id="f2-timeline" class="timeline clip" data-start="58.5" data-duration="7.1" data-track-index="44">
+        <div class="timeline-track"></div>
+        <div class="timeline-fill" id="f2-line"></div>
+
+        <div class="timeline-event" id="tle-1">
+          <div class="dot-big"></div>
+          <div class="lbl">17h32</div>
+          <div class="text">Sophie annule</div>
+          <div class="booking-card-mini cancelled">
+            <div class="bcm-name">Sophie M.</div>
+            <div class="bcm-meta">20:30 · 4 couverts</div>
+            <span class="bcm-tag x">Annulée</span>
+          </div>
+        </div>
+
+        <div class="timeline-event" id="tle-2">
+          <div class="dot-big"></div>
+          <div class="lbl">+ 1 seconde</div>
+          <div class="text">Table libérée</div>
+          <div class="booking-card-mini">
+            <div class="bcm-name" style="color: var(--gold);">Slot dispo</div>
+            <div class="bcm-meta">20:30 · 4 places</div>
+          </div>
+        </div>
+
+        <div class="timeline-event" id="tle-3">
+          <div class="dot-big"></div>
+          <div class="lbl">17h41</div>
+          <div class="text">Lucas réserve</div>
+          <div class="booking-card-mini new">
+            <div class="bcm-name">Lucas B.</div>
+            <div class="bcm-meta">20:30 · 4 couverts</div>
+            <span class="bcm-tag n">Confirmé</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="f2-b" class="clip"
+           data-start="62.2" data-duration="3.4" data-track-index="45"
+           style="position: absolute; left: 660px; top: 900px; width: 600px; text-align: center; opacity: 0;">
+        <span style="display: inline-block; background: rgba(212, 165, 116, 0.15);
+                     border: 1px solid rgba(212, 165, 116, 0.4);
+                     padding: 14px 32px; border-radius: 30px;
+                     font-size: 16px; color: var(--gold);
+                     font-weight: 500; letter-spacing: 0.15em;">
+          ⚡ Aucun blocage manuel
+        </span>
+      </div>
+
+      <!-- ── ACT 4c POST-MEAL (65.8-73.8s) — Phone + Google review card ── -->
+      <div id="f3-tag" class="clip"
+           data-start="66.0" data-duration="7.6" data-track-index="46"
+           style="position: absolute; left: 980px; top: 240px; width: 800px;
+                  font-family: Inter, sans-serif; font-size: 18px; font-weight: 600;
+                  color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase;
+                  opacity: 0;">Avis Google · pilote auto</div>
+      <div id="f3-h" class="clip"
+           data-start="66.2" data-duration="7.4" data-track-index="47"
+           style="position: absolute; left: 980px; top: 290px; width: 800px;
+                  font-family: 'Playfair Display', serif; font-size: 64px; color: #fff;
+                  line-height: 1.05; letter-spacing: -0.02em; opacity: 0;">
+        Un mail <em class="marker" id="mk-f3" style="color: #fff; font-style: italic;">30 min<span class="mk-bar"></span></em> après leur repas
+      </div>
+
+      <div id="f3-phone" class="phone clip"
+           data-start="65.8" data-duration="8.0" data-track-index="48"
+           style="left: 240px; top: 180px; width: 360px; height: 740px;">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-statusbar">
+            <span>21:48</span>
+            <span>📶 100%</span>
+          </div>
+          <div class="email-card">
+            <div class="email-from">Booking · 30min après votre repas</div>
+            <div class="email-subj">Comment ça s'est passé&nbsp;?</div>
+            <div class="email-body">
+              Marie, votre avis compte pour nous.<br/>
+              Quelques secondes pour partager votre expérience ?
+            </div>
+            <div class="greview-stars" style="justify-content: center; font-size: 28px;">
+              <span class="s on" id="f3-s1">★</span>
+              <span class="s on" id="f3-s2">★</span>
+              <span class="s on" id="f3-s3">★</span>
+              <span class="s on" id="f3-s4">★</span>
+              <span class="s on" id="f3-s5">★</span>
+            </div>
+            <div class="email-btn" style="margin-top: 12px;">Laisser mon avis</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="f3-greview" class="greview clip"
+           data-start="68.6" data-duration="5.2" data-track-index="49"
+           style="left: 1080px; top: 540px;">
+        <div class="greview-head">
+          <div class="greview-google">G</div>
+          <div class="greview-name">La Maison Jaune</div>
+        </div>
+        <div class="greview-stars" id="f3-gstars">
+          <span class="s on">★</span>
+          <span class="s on">★</span>
+          <span class="s on">★</span>
+          <span class="s on">★</span>
+          <span class="s on">★</span>
+          <span style="margin-left: 12px; font-family: 'Playfair Display', serif; font-size: 26px; color: var(--heading); display: flex; align-items: center;">4,9</span>
+        </div>
+        <div class="greview-quote">"Service impeccable, et le chef a adapté le plat à mes allergies sans même que je le redemande. Une vraie attention."</div>
+        <div class="greview-author">Marie D. · il y a 2 minutes</div>
+      </div>
+
+      <div id="f3-b" class="clip"
+           data-start="70.4" data-duration="3.4" data-track-index="50"
+           style="position: absolute; left: 1080px; top: 800px; width: 540px; text-align: center; opacity: 0;">
+        <span style="display: inline-block; background: rgba(212, 165, 116, 0.15);
+                     border: 1px solid rgba(212, 165, 116, 0.4);
+                     padding: 14px 32px; border-radius: 30px;
+                     font-size: 16px; color: var(--gold);
+                     font-weight: 500; letter-spacing: 0.15em;">
+          +18 avis ★★★★★ par mois
+        </span>
+      </div>
+
+      <!-- ── ACT 4d EMERGENCY (73.8-83.8s) — Admin phone + client notifs fan ── -->
+      <div id="f4-tag" class="clip"
+           data-start="74.0" data-duration="9.6" data-track-index="51"
+           style="position: absolute; left: 260px; top: 130px; width: 1400px; text-align: center;
+                  font-family: Inter, sans-serif; font-size: 18px; font-weight: 600;
+                  color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase;
+                  opacity: 0;">Imprévu de la vie ?</div>
+      <div id="f4-h" class="clip"
+           data-start="74.2" data-duration="9.4" data-track-index="52"
+           style="position: absolute; left: 110px; top: 180px; width: 1700px; text-align: center;
+                  font-family: 'Playfair Display', serif; font-size: 64px; color: #fff;
+                  line-height: 1.05; letter-spacing: -0.02em; opacity: 0;">
+        Un créneau, <em class="marker" id="mk-f4" style="color: #fff; font-style: italic;">bloqué en 3 secondes<span class="mk-bar"></span></em>
+      </div>
+
+      <!-- ── INNOVATION: Radio waves from admin phone ── -->
+      <div id="f4-wave-1" class="radio-wave clip" data-start="77.8" data-duration="4.5" data-track-index="77"
+           style="left: 940px; top: 620px; width: 40px; height: 40px;"></div>
+      <div id="f4-wave-2" class="radio-wave clip" data-start="78.1" data-duration="4.2" data-track-index="78"
+           style="left: 940px; top: 620px; width: 40px; height: 40px;"></div>
+      <div id="f4-wave-3" class="radio-wave clip" data-start="78.4" data-duration="3.9" data-track-index="79"
+           style="left: 940px; top: 620px; width: 40px; height: 40px;"></div>
+
+      <div id="f4-phone" class="phone clip"
+           data-start="74.0" data-duration="9.6" data-track-index="53"
+           style="left: 730px; top: 290px; width: 460px; height: 720px;">
+        <div class="phone-notch"></div>
+        <div class="phone-screen" style="padding: 50px 18px 18px;">
+          <div class="phone-statusbar">
+            <span>14:23</span>
+            <span>📶 100%</span>
+          </div>
+          <div class="admin-cal-screen">
+            <div class="admin-cal-tag">Admin · Booking</div>
+            <div class="admin-cal-head">Mercredi 14 mai</div>
+            <div class="admin-cal-section">
+              <div class="sect-lbl">Service midi</div>
+              <div class="admin-slots">
+                <div class="admin-slot">12:00</div>
+                <div class="admin-slot">12:30</div>
+                <div class="admin-slot">13:00</div>
+              </div>
+            </div>
+            <div class="admin-cal-section">
+              <div class="sect-lbl">Service soir</div>
+              <div class="admin-slots" id="f4-soir-slots">
+                <div class="admin-slot" id="f4-sl-1">19:30</div>
+                <div class="admin-slot" id="f4-sl-2">20:00</div>
+                <div class="admin-slot" id="f4-sl-3">20:30</div>
+                <div class="admin-slot" id="f4-sl-4">21:00</div>
+                <div class="admin-slot" id="f4-sl-5">21:30</div>
+                <div class="admin-slot" id="f4-sl-6">22:00</div>
+              </div>
+            </div>
+            <div class="admin-block-btn" id="f4-btn">✗ Fermer le service soir</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications fanning out to clients -->
+      <div id="f4-cn-1" class="client-notif clip"
+           data-start="78.6" data-duration="5.0" data-track-index="54"
+           style="left: 160px; top: 380px;">
+        <span class="cn-icon">✗</span>
+        <span class="cn-text">
+          <div class="cn-name">Marie Dupont</div>
+          <div class="cn-sub">Service annulé · à l'instant</div>
+        </span>
+      </div>
+      <div id="f4-cn-2" class="client-notif clip"
+           data-start="78.8" data-duration="4.8" data-track-index="55"
+           style="left: 160px; top: 540px;">
+        <span class="cn-icon">✗</span>
+        <span class="cn-text">
+          <div class="cn-name">Lucas Bernard</div>
+          <div class="cn-sub">Service annulé · à l'instant</div>
+        </span>
+      </div>
+      <div id="f4-cn-3" class="client-notif clip"
+           data-start="79.0" data-duration="4.6" data-track-index="56"
+           style="left: 1420px; top: 380px;">
+        <span class="cn-icon">✗</span>
+        <span class="cn-text">
+          <div class="cn-name">Sophie Martin</div>
+          <div class="cn-sub">Service annulé · à l'instant</div>
+        </span>
+      </div>
+      <div id="f4-cn-4" class="client-notif clip"
+           data-start="79.2" data-duration="4.4" data-track-index="57"
+           style="left: 1420px; top: 540px;">
+        <span class="cn-icon">✗</span>
+        <span class="cn-text">
+          <div class="cn-name">Paul Rivière</div>
+          <div class="cn-sub">Service annulé · à l'instant</div>
+        </span>
+      </div>
+
+      <div id="f4-b" class="clip"
+           data-start="80.6" data-duration="3.0" data-track-index="59"
+           style="position: absolute; left: 660px; top: 1020px; width: 600px; text-align: center; opacity: 0;">
+        <span style="display: inline-block; background: rgba(212, 165, 116, 0.15);
+                     border: 1px solid rgba(212, 165, 116, 0.4);
+                     padding: 12px 26px; border-radius: 30px;
+                     font-size: 14px; color: var(--gold);
+                     font-weight: 500; letter-spacing: 0.15em;">
+          Maître de votre planning
+        </span>
+      </div>
+
+      <!-- ── ACT 5 CLOSING (84-95s) ── -->
+      <div id="end-block" class="clip" data-start="84.0" data-duration="11.0" data-track-index="61">
+        <div id="end-pre">Tout ça, pour</div>
+        <!-- ── INNOVATION: Split-flap (closing) ── -->
+        <div class="flap-board" id="end-flap" style="margin: 30px auto; justify-content: center; display: inline-flex;">
+          <div class="flap-digit" id="efd-1"><div class="flap-num">4</div></div>
+          <div class="flap-digit" id="efd-2"><div class="flap-num">9</div></div>
+          <div class="flap-digit comma" id="efd-3"><div class="flap-num">,</div></div>
+          <div class="flap-digit small" id="efd-4"><div class="flap-num">9</div></div>
+          <div class="flap-digit small" id="efd-5"><div class="flap-num">9</div></div>
+          <div class="flap-digit euro" id="efd-6"><div class="flap-num">€</div></div>
+        </div>
+        <div id="end-price-l">par mois · tout inclus</div>
+        <div id="end-quote">
+          Restaurateur, c'est <em>votre</em> métier.<br/>
+          Vous faciliter le quotidien,<br/>
+          c'est <em>le mien</em>.
+        </div>
+        <div id="end-sign">Booking Resto · pensé pour vous</div>
+
+        <!-- ── INNOVATION: Hand-drawn signature ── -->
+        <svg id="signature" viewBox="0 0 380 100" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 30,60 C 35,40 45,30 55,40 C 60,50 55,65 50,60 C 45,55 60,30 75,50 C 85,65 80,75 90,65 L 95,55 C 110,40 120,30 130,45 C 140,60 125,75 120,65 C 117,58 130,40 145,50 L 160,60 C 170,50 175,40 180,50 C 185,60 175,68 180,65 L 200,60 C 210,55 220,40 230,50 C 240,60 225,70 220,65 C 215,60 235,40 250,55 C 260,65 270,55 280,50 C 290,45 305,55 315,65 C 325,75 340,60 350,50" />
+        </svg>
+      </div>
+
+      <!-- ── AUDIO: Background music (retro-funk, 68.2s) ── -->
+      <!-- VO supprimée — musique seule (vol 0.6) -->
+      <audio id="bg-music-1" class="clip"
+             data-start="0" data-duration="68.2"
+             data-track-index="62"
+             data-volume="0.6"
+             src="music.mp3"></audio>
+      <!-- Loop : second instance démarre 20s avant la fin de #1 pour rolling overlap -->
+      <audio id="bg-music-2" class="clip"
+             data-start="48.2" data-duration="46.8"
+             data-track-index="58"
+             data-volume="0.6"
+             src="music.mp3"></audio>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      function slideIn(t, at, dur = 0.6, fromX = 200, ease = "power3.out") {
+        tl.fromTo(t,
+          { opacity: 0, x: fromX },
+          { opacity: 1, x: 0, duration: dur, ease }, at);
+      }
+      function slideOut(t, at, dur = 0.5, toX = -200, ease = "power2.in") {
+        tl.to(t,
+          { opacity: 0, x: toX, duration: dur, ease, overwrite: "auto" }, at);
+      }
+      function drift(t, at, duration, fromX, toX) {
+        tl.fromTo(t,
+          { x: fromX },
+          { x: toX, duration: duration, ease: "none" }, at);
+      }
+      // Hard cut: snap in/out instantly
+      function snapIn(t, at) {
+        tl.set(t, { opacity: 1 }, at);
+      }
+      function snapOut(t, at) {
+        tl.set(t, { opacity: 0 }, at);
+      }
+
+      // Continuous bg ken-burns over 95s
+      tl.fromTo("#bg-base",
+        { scale: 1.0, x: 0 },
+        { scale: 1.10, x: -50, duration: 95, ease: "none" }, 0);
+
+      // ───── ACT 1 HOOK (0-7) ─────
+      slideIn("#hook-1", 0.1, 0.7, 150);
+      drift("#hook-1", 0.8, 2.6, 0, -30);
+      tl.from("#hook-pre",
+        { opacity: 0, y: -15, duration: 0.4, ease: "power2.out" }, 0.2);
+      tl.from(".hook-q",
+        { opacity: 0, y: 25, duration: 0.5, ease: "power3.out", stagger: 0.18 }, 0.4);
+      tl.to("#hook-em", { color: "#d97561", duration: 0.1 }, 1.0);
+
+      slideIn("#competitors", 1.3, 0.6, 100);
+      drift("#competitors", 1.9, 2.0, 0, -30);
+      tl.from(".competitor",
+        { opacity: 0, scale: 0.85, duration: 0.4, ease: "back.out(1.6)", stagger: 0.15 }, 1.4);
+
+      // Red flash
+      tl.fromTo("#bg-redflash",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.3, ease: "power2.out" }, 1.0);
+      tl.to("#bg-redflash",
+        { opacity: 0, duration: 0.8, ease: "power2.in", overwrite: "auto" }, 1.5);
+
+      slideOut("#hook-1", 3.4, 0.5);
+      slideOut("#competitors", 3.5, 0.5);
+      tl.set("#hook-1", { opacity: 0 }, 4.0);
+      tl.set("#competitors", { opacity: 0 }, 4.0);
+
+      // Gold flash on price reveal
+      tl.fromTo("#bg-goldflash",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.3, ease: "power2.out" }, 4.3);
+      tl.to("#bg-goldflash",
+        { opacity: 0, duration: 1.2, ease: "power2.in", overwrite: "auto" }, 4.6);
+
+      slideIn("#our-pricing", 3.9, 0.6, 150);
+      drift("#our-pricing", 4.5, 2.4, 0, -25);
+      tl.from("#our-pre",
+        { opacity: 0, y: -10, duration: 0.4, ease: "power2.out" }, 4.0);
+      tl.from("#our-promise",
+        { opacity: 0, y: 20, duration: 0.5, ease: "power3.out" }, 4.2);
+      // (#our-price replaced by flap-board #flap-price — animated separately)
+      tl.from("#our-price-l",
+        { opacity: 0, y: 10, duration: 0.4, ease: "power2.out" }, 5.2);
+      // Chips appear with bounce
+      tl.fromTo("#chip-1",
+        { opacity: 0, scale: 0.5, rotation: -10 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: "back.out(1.7)" }, 4.8);
+      tl.fromTo("#chip-2",
+        { opacity: 0, scale: 0.5, rotation: 10 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: "back.out(1.7)" }, 5.1);
+
+      slideOut("#our-pricing", 6.4, 0.5);
+      slideOut("#chip-1", 6.3, 0.4);
+      slideOut("#chip-2", 6.35, 0.4);
+      tl.set(["#our-pricing", "#chip-1", "#chip-2"], { opacity: 0 }, 6.9);
+
+      // ───── ACT 2 VALUE PROPS (7-13.8) ─────
+      slideIn("#vp-title", 7.0, 0.5, 100);
+      drift("#vp-title", 7.5, 6.3, 0, -25);
+      slideIn("#vp-1", 7.4, 0.5, 180);
+      slideIn("#vp-2", 7.7, 0.5, 180);
+      slideIn("#vp-3", 8.0, 0.5, 180);
+      slideIn("#vp-4", 8.3, 0.5, 180);
+      drift("#vp-1", 7.9, 5.9, 0, -20);
+      drift("#vp-2", 8.2, 5.6, 0, -20);
+      drift("#vp-3", 8.5, 5.3, 0, -20);
+      drift("#vp-4", 8.8, 5.0, 0, -20);
+
+      // ── Zoom carousel : chaque ligne se met en avant successivement ──
+      // FIX : on remet opacity 1 sur le focused (sinon il restait à 0.4 s'il avait été "other" auparavant)
+      function vpZoomIn(focused, others, at) {
+        tl.to(focused,
+          { scale: 1.08, opacity: 1,
+            duration: 0.35, ease: "back.out(1.4)",
+            overwrite: "auto" }, at);
+        tl.to(others,
+          { scale: 0.94, opacity: 0.35,
+            duration: 0.35, ease: "power2.out",
+            overwrite: "auto" }, at);
+      }
+      vpZoomIn("#vp-1", ["#vp-2", "#vp-3", "#vp-4"], 9.0);
+      vpZoomIn("#vp-2", ["#vp-1", "#vp-3", "#vp-4"], 9.85);
+      vpZoomIn("#vp-3", ["#vp-1", "#vp-2", "#vp-4"], 10.7);
+      vpZoomIn("#vp-4", ["#vp-1", "#vp-2", "#vp-3"], 11.55);
+      // Reset back to neutral before exit
+      tl.to(["#vp-1", "#vp-2", "#vp-3", "#vp-4"],
+        { scale: 1, opacity: 1, duration: 0.4, ease: "power2.out", overwrite: "auto" }, 12.5);
+
+      slideOut("#vp-title", 13.3, 0.5);
+      slideOut("#vp-1", 13.3, 0.5);
+      slideOut("#vp-2", 13.35, 0.5);
+      slideOut("#vp-3", 13.4, 0.5);
+      slideOut("#vp-4", 13.45, 0.5);
+      tl.set(["#vp-title", "#vp-1", "#vp-2", "#vp-3", "#vp-4"], { opacity: 0 }, 13.8);
+
+      // ───── ACT 3a SITE CUSTOMIZATION (13.8-20.8) — 8 skins fast ─────
+      slideIn("#demo-label", 13.8, 0.5, 80);
+      slideIn("#demo-h", 13.9, 0.5, 100);
+      drift("#demo-label", 14.3, 6.3, 0, -20);
+      drift("#demo-h", 14.4, 6.2, 0, -20);
+
+      slideIn("#browser-frame", 14.0, 0.6, 200);
+      drift("#browser-frame", 14.6, 5.8, 0, -25);
+      tl.fromTo("#browser-frame",
+        { scale: 0.98 },
+        { scale: 1.0, duration: 6.0, ease: "none" }, 14.5);
+
+      // 8 skins at 0.7s each = 5.6s total (from 14.5 to 20.1)
+      const skins = ["#skin-1", "#skin-2", "#skin-3", "#skin-4", "#skin-5", "#skin-6", "#skin-7", "#skin-8"];
+      const urls = ["www.lamaisonjaune.fr", "www.trattoria-sole.fr", "www.lejardin-lyon.fr", "www.takobar.fr",
+                    "www.brasserie-lutece.fr", "www.sakura-nice.fr", "www.cave-henri.fr", "www.cafe-atelier.fr"];
+      const skinStart = 14.5;
+      const skinDur = 0.7;
+      skins.forEach((s, i) => {
+        const t = skinStart + i * skinDur;
+        // Cross-fade for cinematic feel
+        tl.fromTo(s,
+          { opacity: 0, scale: 1.03 },
+          { opacity: 1, scale: 1, duration: 0.25, ease: "power2.out" }, t);
+        tl.to("#b-url", { textContent: urls[i], duration: 0 }, t);
+        // Out for all except last
+        if (i < skins.length - 1) {
+          tl.to(s, { opacity: 0, scale: 0.97, duration: 0.25, ease: "power2.in", overwrite: "auto" }, t + skinDur - 0.05);
+        }
+      });
+
+      slideOut("#demo-label", 20.3, 0.5);
+      slideOut("#demo-h", 20.35, 0.5);
+      slideOut("#browser-frame", 20.3, 0.5);
+      tl.set(["#demo-label", "#demo-h", "#browser-frame", "#skin-8"], { opacity: 0 }, 20.8);
+
+      // ───── ACT 3b ADMIN STATS (21-27.8) ─────
+      slideIn("#admin-h-label", 21.0, 0.5, 80);
+      slideIn("#admin-h", 21.1, 0.5, 100);
+      drift("#admin-h-label", 21.5, 6.3, 0, -20);
+      drift("#admin-h", 21.6, 6.2, 0, -20);
+
+      slideIn("#st-1", 21.4, 0.45, 150);
+      slideIn("#st-2", 21.6, 0.45, 150);
+      slideIn("#st-3", 21.8, 0.45, 150);
+      slideIn("#st-4", 22.0, 0.45, 150);
+      slideIn("#st-chart", 22.2, 0.5, 100);
+      drift("#st-1", 21.9, 5.9, 0, -20);
+      drift("#st-2", 22.1, 5.7, 0, -20);
+      drift("#st-3", 22.3, 5.5, 0, -20);
+      drift("#st-4", 22.5, 5.3, 0, -20);
+      drift("#st-chart", 22.7, 5.1, 0, -25);
+
+      // Animated counters
+      tl.to("#cnt-1", { textContent: 28, duration: 1.0, ease: "power2.out", snap: { textContent: 1 } }, 21.8);
+      tl.to("#cnt-2", { textContent: 12, duration: 1.0, ease: "power2.out", snap: { textContent: 1 } }, 22.0);
+      tl.to("#cnt-3", { textContent: 4.9, duration: 1.0, ease: "power2.out", snap: { textContent: 0.1 } }, 22.2);
+      tl.to("#cnt-4", { textContent: 2, duration: 1.0, ease: "power2.out", snap: { textContent: 1 } }, 22.4);
+
+      // Pulse on live dots — repeated multi pulses
+      const liveDots = ["#ld-1", "#ld-2", "#ld-3"];
+      liveDots.forEach((d, i) => {
+        tl.fromTo(d,
+          { boxShadow: "0 0 0 0 rgba(107,163,107, 0.7)", scale: 1 },
+          { boxShadow: "0 0 0 12px rgba(107,163,107, 0)", scale: 1.3, duration: 1.2, ease: "power2.out", repeat: 4, yoyo: false }, 22.2 + i * 0.15);
+      });
+
+      tl.fromTo(".chart-bar",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.4, ease: "power3.out", stagger: 0.06 }, 22.8);
+
+      slideOut("#admin-h-label", 27.1, 0.5);
+      slideOut("#admin-h", 27.15, 0.5);
+      slideOut("#st-1", 27.0, 0.5);
+      slideOut("#st-2", 27.05, 0.5);
+      slideOut("#st-3", 27.1, 0.5);
+      slideOut("#st-4", 27.15, 0.5);
+      slideOut("#st-chart", 27.2, 0.5);
+      tl.set(["#admin-h-label", "#admin-h", "#st-1", "#st-2", "#st-3", "#st-4", "#st-chart"], { opacity: 0 }, 27.8);
+
+      // ───── ACT 3c VERTICAL RESERVATION (28-43.8) ─────
+      slideIn("#resa-stage-tag", 28.0, 0.5, 80);
+      slideIn("#resa-stage-h",   28.1, 0.5, 100);
+      drift("#resa-stage-tag", 28.5, 15.0, 0, -25);
+      drift("#resa-stage-h",   28.6, 14.9, 0, -25);
+
+      // Card slides in from below with scale
+      tl.fromTo("#resa-card",
+        { opacity: 0, y: 80, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out" }, 28.4);
+      drift("#resa-card", 29.2, 14.0, 0, -30);
+
+      // Cursor appears
+      tl.fromTo("#cursor",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.3 }, 29.0);
+
+      // Cursor moves to "4" pill area around (590 + ~190) -- inside card pill 4 is roughly x: 880, y: 365
+      tl.fromTo("#cursor",
+        { left: 1300, top: 250 },
+        { left: 875, top: 360, duration: 0.7, ease: "power2.inOut" }, 29.0);
+      // Click on "4" — animate the pill directly via CSS (no overlay)
+      tl.to("#rc-p4",
+        { backgroundColor: "#1a1410",
+          color: "#fff",
+          borderColor: "transparent",
+          scale: 1.06,
+          duration: 0.3, ease: "back.out(2)" }, 29.6);
+      tl.to("#rc-p4",
+        { scale: 1, duration: 0.3, ease: "power2.out", overwrite: "auto" }, 29.9);
+
+      // Reveal sections 1-5 staggered
+      tl.fromTo("#rc-s1",
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 28.8);
+      tl.fromTo("#rc-s2",
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 30.0);
+      tl.fromTo("#rc-s3",
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 31.5);
+      tl.fromTo("#rc-s4",
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 34.0);
+      tl.fromTo("#rc-s5",
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 36.5);
+
+      // Cursor → date button (around x: 590+370=960, y: 470)
+      tl.to("#cursor",
+        { left: 960, top: 475, duration: 0.7, ease: "power2.inOut" }, 30.2);
+      tl.to("#rc-date-btn",
+        { borderColor: "#d4a574", duration: 0.3 }, 30.9);
+      tl.to("#rc-date-text",
+        { textContent: "vendredi 16 mai 2026", color: "#1a1410", duration: 0 }, 30.9);
+
+      // Cursor → 20:30 slot (around x: 590+330=920, y: 670)
+      tl.to("#cursor",
+        { left: 920, top: 670, duration: 0.8, ease: "power2.inOut" }, 31.9);
+      // Click on 20:30 slot — animate slot directly via CSS
+      tl.to("#rc-sl2030",
+        { backgroundColor: "#1a1410",
+          color: "#fff",
+          borderColor: "transparent",
+          scale: 1.06,
+          duration: 0.3, ease: "back.out(2)" }, 32.6);
+      tl.to("#rc-sl2030",
+        { scale: 1, duration: 0.3, ease: "power2.out", overwrite: "auto" }, 32.9);
+
+      // Form fields fill stagger (sections already revealed via s4)
+      tl.fromTo("#rc-f1",
+        { opacity: 0, x: -20 },
+        { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 34.2);
+      tl.fromTo("#rc-f2",
+        { opacity: 0, x: -20 },
+        { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 34.7);
+      tl.fromTo("#rc-f3",
+        { opacity: 0, x: -20 },
+        { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 35.2);
+
+      // Cursor → form area
+      tl.to("#cursor",
+        { left: 1000, top: 760, duration: 0.6, ease: "power2.inOut" }, 34.0);
+
+      // Allergies block - pulse twice
+      tl.fromTo("#rc-allergies-pulse",
+        { opacity: 0.7, scale: 1 },
+        { opacity: 0, scale: 1.03, duration: 1.0, ease: "power2.out" }, 36.8);
+      tl.fromTo("#rc-allergies-pulse",
+        { opacity: 0.5, scale: 1 },
+        { opacity: 0, scale: 1.03, duration: 1.0, ease: "power2.out" }, 38.0);
+
+      // Submit appears + pressed
+      tl.fromTo("#rc-submit",
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 38.5);
+      // Cursor moves to submit (around x: 960, y: 1010 - but past card, adjust)
+      tl.to("#cursor",
+        { left: 960, top: 1010, duration: 0.5, ease: "power2.inOut" }, 38.8);
+      tl.to("#rc-submit",
+        { scale: 1.04, duration: 0.2, ease: "power2.out" }, 39.4);
+      tl.to("#rc-submit",
+        { scale: 0.97, duration: 0.15, ease: "power2.in", overwrite: "auto" }, 39.6);
+      // Cursor "tap" pulse
+      tl.to("#cursor",
+        { scale: 0.7, duration: 0.15, ease: "power2.in" }, 39.4);
+      tl.to("#cursor",
+        { scale: 1, duration: 0.15, ease: "power2.out", overwrite: "auto" }, 39.55);
+
+      // Cursor fade out
+      tl.to("#cursor",
+        { opacity: 0, duration: 0.3, overwrite: "auto" }, 39.8);
+
+      // Confirmation overlay
+      tl.fromTo("#resa-conf",
+        { opacity: 0, scale: 0.92 },
+        { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 40.0);
+      tl.fromTo("#conf-check",
+        { opacity: 0, scale: 0.3, rotation: -180 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(2)" }, 40.2);
+      tl.fromTo("#conf-t",
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 40.7);
+      tl.fromTo("#conf-p",
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 41.0);
+
+      // Exit reservation scene
+      slideOut("#resa-card", 43.0, 0.5);
+      slideOut("#resa-conf", 43.0, 0.5);
+      slideOut("#resa-stage-tag", 43.3, 0.4);
+      slideOut("#resa-stage-h", 43.35, 0.4);
+      tl.set(["#resa-card", "#resa-conf", "#resa-stage-tag", "#resa-stage-h"], { opacity: 0 }, 43.8);
+      // (sel-overlays removed — pills/slots modified directly)
+
+      // ───── ACT 3d NOTIFS (43.8-49.8) ─────
+      tl.fromTo("#nstage-l",
+        { opacity: 0, x: -40 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 43.8);
+      tl.fromTo("#nstage-r",
+        { opacity: 0, x: 40 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 43.8);
+      slideIn("#nlabel-admin", 44.0, 0.5, -50);
+      slideIn("#nlabel-client", 44.0, 0.5, 50);
+      tl.fromTo("#notif-admin",
+        { opacity: 0, y: -40, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.4)" }, 44.2);
+      tl.fromTo("#notif-client",
+        { opacity: 0, y: -40, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.4)" }, 44.35);
+      tl.fromTo("#decision-card",
+        { opacity: 0, y: 50, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "power3.out" }, 46.4);
+      tl.to(".dbtn.accept",
+        { scale: 1.05, duration: 0.25, ease: "power2.out" }, 48.0);
+      tl.to(".dbtn.accept",
+        { scale: 1, duration: 0.2, ease: "power2.in", overwrite: "auto" }, 48.25);
+
+      tl.to(["#nstage-l", "#nlabel-admin", "#notif-admin"],
+        { opacity: 0, x: -100, duration: 0.5, ease: "power2.in", overwrite: "auto" }, 49.3);
+      tl.to(["#nstage-r", "#nlabel-client", "#notif-client"],
+        { opacity: 0, x: 100, duration: 0.5, ease: "power2.in", overwrite: "auto" }, 49.3);
+      tl.to("#decision-card",
+        { opacity: 0, y: 40, duration: 0.5, ease: "power2.in", overwrite: "auto" }, 49.3);
+      tl.set(["#nstage-l", "#nstage-r", "#nlabel-admin", "#nlabel-client", "#notif-admin", "#notif-client"], { opacity: 0 }, 50.0);
+      tl.set("#decision-card", { opacity: 0 }, 49.8);
+      tl.set("#decision-card", { opacity: 0 }, 50.0);
+
+      // ─────────────────────────────────────────────
+      // ACT 4a — REMINDER (49.8-57.8) — phone + stat
+      // ─────────────────────────────────────────────
+      // Phone slides in from left
+      tl.fromTo("#f1-phone",
+        { opacity: 0, x: -200, scale: 0.92 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 49.8);
+      drift("#f1-phone", 50.5, 6.8, 0, -20);
+      // Tag + headline slide in from right
+      slideIn("#f1-tag", 50.0, 0.5, 100);
+      slideIn("#f1-h", 50.2, 0.7, 180);
+      drift("#f1-tag", 50.5, 6.8, 0, -20);
+      drift("#f1-h", 50.9, 6.4, 0, -25);
+      // Stat counter
+      tl.fromTo("#f1-stat",
+        { opacity: 0, scale: 0.85, y: 30 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "back.out(1.5)" }, 51.4);
+      tl.to("#f1-num", { textContent: 60, duration: 1.2, ease: "power2.out", snap: { textContent: 1 } }, 51.6);
+      drift("#f1-stat", 52.0, 5.3, 0, -25);
+      // CTA italic
+      slideIn("#f1-cta", 52.6, 0.6, 100);
+      drift("#f1-cta", 53.2, 4.4, 0, -25);
+      // Exit
+      slideOut("#f1-phone", 57.0, 0.7, -250);
+      slideOut("#f1-tag", 57.05, 0.6);
+      slideOut("#f1-h", 57.1, 0.6);
+      slideOut("#f1-stat", 57.15, 0.6);
+      slideOut("#f1-cta", 57.2, 0.6);
+      tl.set(["#f1-phone", "#f1-tag", "#f1-h", "#f1-stat", "#f1-cta"], { opacity: 0 }, 57.8);
+
+      // ─────────────────────────────────────────────
+      // ACT 4b — CANCEL (57.8-65.8) — timeline
+      // ─────────────────────────────────────────────
+      slideIn("#f2-tag", 58.0, 0.5, 100);
+      slideIn("#f2-h", 58.2, 0.7, 180);
+      drift("#f2-tag", 58.5, 6.8, 0, -20);
+      drift("#f2-h", 58.9, 6.4, 0, -25);
+      // Timeline frame
+      tl.fromTo("#f2-timeline",
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 58.8);
+      drift("#f2-timeline", 59.4, 6.0, 0, -20);
+      // Track fill
+      tl.to("#f2-line",
+        { scaleX: 1, duration: 3.0, ease: "power2.inOut" }, 59.4);
+      // Event 1
+      tl.fromTo("#tle-1",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" }, 59.6);
+      // Event 2
+      tl.fromTo("#tle-2",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" }, 60.8);
+      // Event 3
+      tl.fromTo("#tle-3",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" }, 62.0);
+      // Bonus pill
+      tl.fromTo("#f2-b",
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 62.2);
+      drift("#f2-b", 62.7, 2.7, 0, -20);
+      // Exit
+      slideOut("#f2-tag", 65.0, 0.5);
+      slideOut("#f2-h", 65.05, 0.5);
+      slideOut("#f2-timeline", 65.1, 0.5);
+      slideOut("#f2-b", 65.15, 0.5);
+      tl.set(["#f2-tag", "#f2-h", "#f2-timeline", "#f2-b"], { opacity: 0 }, 65.8);
+
+      // ─────────────────────────────────────────────
+      // ACT 4c — POST-MEAL (65.8-73.8) — phone + review
+      // ─────────────────────────────────────────────
+      tl.fromTo("#f3-phone",
+        { opacity: 0, x: -200, scale: 0.92 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 65.8);
+      drift("#f3-phone", 66.5, 6.8, 0, -20);
+      slideIn("#f3-tag", 66.0, 0.5, 100);
+      slideIn("#f3-h", 66.2, 0.7, 180);
+      drift("#f3-tag", 66.5, 6.8, 0, -20);
+      drift("#f3-h", 66.9, 6.4, 0, -25);
+      // Stars: fill them one by one with bounce + glow flash
+      const stars = ["#f3-s1", "#f3-s2", "#f3-s3", "#f3-s4", "#f3-s5"];
+      stars.forEach((s, i) => {
+        tl.fromTo(s,
+          { color: "#e5e5e5", scale: 1 },
+          { color: "#fbbc05", scale: 1.3, duration: 0.2, ease: "back.out(2)" }, 66.6 + i * 0.18);
+        tl.to(s,
+          { scale: 1, duration: 0.2, ease: "power2.out", overwrite: "auto" }, 66.8 + i * 0.18);
+      });
+      // Google review card slides in from below
+      tl.fromTo("#f3-greview",
+        { opacity: 0, y: 60, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "back.out(1.4)" }, 68.6);
+      drift("#f3-greview", 69.3, 4.5, 0, -25);
+      // Bonus pill
+      tl.fromTo("#f3-b",
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 70.4);
+      drift("#f3-b", 70.9, 2.9, 0, -20);
+      // Exit
+      slideOut("#f3-phone", 73.0, 0.7, -250);
+      slideOut("#f3-tag", 73.05, 0.5);
+      slideOut("#f3-h", 73.1, 0.5);
+      slideOut("#f3-greview", 73.15, 0.5);
+      slideOut("#f3-b", 73.2, 0.5);
+      tl.set(["#f3-phone", "#f3-tag", "#f3-h", "#f3-greview", "#f3-b"], { opacity: 0 }, 73.8);
+
+      // ─────────────────────────────────────────────
+      // ACT 4d — EMERGENCY (73.8-83.8) — admin phone + client notifs
+      // ─────────────────────────────────────────────
+      slideIn("#f4-tag", 74.0, 0.5, 100);
+      slideIn("#f4-h", 74.2, 0.7, 180);
+      drift("#f4-tag", 74.5, 9.0, 0, -20);
+      drift("#f4-h", 74.9, 8.6, 0, -25);
+      // Phone arrives from below
+      tl.fromTo("#f4-phone",
+        { opacity: 0, y: 60, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "back.out(1.4)" }, 74.0);
+      drift("#f4-phone", 74.7, 8.6, 0, -15);
+      // Button press → red flash
+      tl.fromTo("#f4-btn",
+        { scale: 1 },
+        { scale: 1.06, duration: 0.2, ease: "power2.out" }, 76.6);
+      tl.to("#f4-btn",
+        { scale: 0.96, duration: 0.15, ease: "power2.in", overwrite: "auto" }, 76.8);
+      // Slots turn red one by one
+      const slotIds = ["#f4-sl-1", "#f4-sl-2", "#f4-sl-3", "#f4-sl-4", "#f4-sl-5", "#f4-sl-6"];
+      slotIds.forEach((s, i) => {
+        tl.to(s,
+          { background: "rgba(217, 117, 97, 0.18)",
+            color: "#d97561",
+            borderColor: "rgba(217, 117, 97, 0.4)",
+            textDecoration: "line-through",
+            duration: 0.2, ease: "power2.out" }, 77.0 + i * 0.18);
+      });
+      // Client notifications fan out from phone with stagger
+      const cnIds = ["#f4-cn-1", "#f4-cn-2", "#f4-cn-3", "#f4-cn-4"];
+      const cnDirs = [-100, -100, 100, 100];
+      cnIds.forEach((c, i) => {
+        tl.fromTo(c,
+          { opacity: 0, x: cnDirs[i], scale: 0.85 },
+          { opacity: 1, x: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 78.6 + i * 0.2);
+      });
+      // Bonus pill
+      tl.fromTo("#f4-b",
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 80.6);
+      drift("#f4-b", 81.1, 2.5, 0, -20);
+      // Exit
+      slideOut("#f4-tag", 83.0, 0.5);
+      slideOut("#f4-h", 83.05, 0.5);
+      slideOut("#f4-phone", 83.1, 0.7, -250);
+      cnIds.forEach((c, i) => {
+        slideOut(c, 83.0 + i * 0.05, 0.5, cnDirs[i]);
+      });
+      slideOut("#f4-b", 83.2, 0.5);
+      tl.set(["#f4-tag", "#f4-h", "#f4-phone", "#f4-b"], { opacity: 0 }, 83.8);
+      tl.set(cnIds, { opacity: 0 }, 83.8);
+
+      // ─────────────────────────────────────────────
+      // ACT 5 CLOSING (84-95)
+      // ─────────────────────────────────────────────
+      tl.fromTo("#end-block",
+        { opacity: 0, scale: 0.96 },
+        { opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }, 84.0);
+      tl.to("#end-block",
+        { scale: 1.02, duration: 10.5, ease: "none", overwrite: "auto" }, 84.7);
+      tl.from("#end-pre",
+        { opacity: 0, y: -15, duration: 0.5, ease: "power2.out" }, 84.2);
+      // (#end-price replaced by flap-board #end-flap — animated separately)
+      tl.from("#end-price-l",
+        { opacity: 0, y: 10, duration: 0.5, ease: "power2.out" }, 85.3);
+      tl.fromTo("#end-quote",
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }, 87.5);
+      tl.fromTo("#end-sign",
+        { opacity: 0, letterSpacing: "1em" },
+        { opacity: 1, letterSpacing: "0.3em", duration: 1.0, ease: "power2.out" }, 92.0);
+
+      // ═══════════════════════════════════════════════════
+      // INNOVATIONS — ANIMATIONS
+      // ═══════════════════════════════════════════════════
+
+      // ── Atmosphere: bokeh drifting (subtle parallax) ──
+      [["#bk-1", 90, 35], ["#bk-2", -70, 45], ["#bk-3", 60, -40],
+       ["#bk-4", -80, 30], ["#bk-5", 50, 50], ["#bk-6", -60, -35], ["#bk-7", 70, 40]].forEach(([id, dx, dy], i) => {
+        tl.fromTo(id,
+          { x: 0, y: 0, opacity: 0.3 },
+          { x: dx, y: dy, opacity: 0.5, duration: 95, ease: "sine.inOut" }, 0);
+      });
+      // Light leaks slowly drift
+      tl.fromTo("#ll-1",
+        { x: 0, y: 0, opacity: 0.6 },
+        { x: 150, y: 100, opacity: 1, duration: 95, ease: "sine.inOut" }, 0);
+      tl.fromTo("#ll-2",
+        { x: 0, y: 0, opacity: 0.5 },
+        { x: -120, y: -80, opacity: 0.9, duration: 95, ease: "sine.inOut" }, 0);
+
+      // ── Chart headline + claim "3× moins cher" ──
+      tl.fromTo("#chart-headline",
+        { opacity: 0, y: -15 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 1.8);
+      tl.fromTo("#chart-claim",
+        { opacity: 0, y: 20, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 2.0);
+
+      // ── Price comparison chart (visual) ──
+      tl.fromTo("#price-chart",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 2.2);
+      tl.set(["#pbar-1", "#pbar-2", "#pbar-3"], { scaleY: 0 }, 0);
+      tl.fromTo("#pbar-1",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.55, ease: "power3.out" }, 2.35);
+      tl.fromTo("#pbar-2",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.65, ease: "power3.out" }, 2.45);
+      tl.fromTo("#pbar-3",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.55, ease: "back.out(1.7)" }, 2.85);
+
+      // Exit chart before our-pricing arrives (fix le bug "chart eats text")
+      slideOut("#chart-headline", 3.5, 0.4);
+      slideOut("#chart-claim", 3.55, 0.4);
+      slideOut("#price-chart", 3.6, 0.4);
+      tl.set(["#chart-headline", "#chart-claim", "#price-chart"], { opacity: 0 }, 3.9);
+
+      // ── Split-flap board (hook 4.4s) ──
+      const flapDigits = ["#fd-1", "#fd-2", "#fd-3", "#fd-4", "#fd-5", "#fd-6"];
+      tl.set(flapDigits, { opacity: 0, rotationX: -90 }, 0);
+      flapDigits.forEach((d, i) => {
+        tl.to(d,
+          { opacity: 1, rotationX: 0, duration: 0.45, ease: "back.out(1.5)" }, 4.4 + i * 0.18);
+      });
+
+      // ── Split-flap end (closing 84.5s) ──
+      const endFlap = ["#efd-1", "#efd-2", "#efd-3", "#efd-4", "#efd-5", "#efd-6"];
+      tl.set(endFlap, { opacity: 0, rotationX: -90 }, 0);
+      endFlap.forEach((d, i) => {
+        tl.to(d,
+          { opacity: 1, rotationX: 0, duration: 0.5, ease: "back.out(1.5)" }, 84.5 + i * 0.2);
+      });
+
+      // ── Marker highlights — animate background-size for "drawn highlighter" effect ──
+      tl.fromTo("#mk-mieux",
+        { backgroundSize: "0% 38%" }, { backgroundSize: "100% 38%", duration: 0.55, ease: "power2.out" }, 4.6);
+      tl.fromTo("#mk-f1",
+        { backgroundSize: "0% 38%" }, { backgroundSize: "100% 38%", duration: 0.6, ease: "power2.out" }, 50.8);
+      tl.fromTo("#mk-f2",
+        { backgroundSize: "0% 38%" }, { backgroundSize: "100% 38%", duration: 0.6, ease: "power2.out" }, 58.8);
+      tl.fromTo("#mk-f3",
+        { backgroundSize: "0% 38%" }, { backgroundSize: "100% 38%", duration: 0.6, ease: "power2.out" }, 66.8);
+      tl.fromTo("#mk-f4",
+        { backgroundSize: "0% 38%" }, { backgroundSize: "100% 38%", duration: 0.6, ease: "power2.out" }, 74.8);
+
+      // ── Confetti burst from confirmation center ──
+      const confettiAngles = [];
+      for (let i = 1; i <= 24; i++) {
+        const angle = (Math.PI * 2 * i) / 24 + (i % 3) * 0.15;
+        const dist = 280 + (i % 4) * 60;
+        const x = Math.cos(angle) * dist;
+        const y = Math.sin(angle) * dist - 80;
+        const rot = (i % 2 ? 1 : -1) * (360 + i * 30);
+        tl.fromTo(`#cf-${i}`,
+          { opacity: 1, x: 0, y: 0, rotation: 0, scale: 0.5 },
+          { opacity: 0,
+            x: x, y: y + 200,
+            rotation: rot,
+            scale: 1,
+            duration: 1.6 + (i % 5) * 0.2,
+            ease: "power1.out" }, 40.4 + (i % 6) * 0.05);
+      }
+
+      // ── Dynamic Island expand from compact pill ──
+      tl.fromTo("#dyn-island",
+        { opacity: 0, width: 140, height: 36, marginLeft: -70 },
+        { opacity: 1, width: 420, height: 96, marginLeft: -210,
+          duration: 0.6, ease: "power3.out" }, 43.9);
+      tl.to("#dyn-island",
+        { opacity: 0, scale: 0.9, duration: 0.4, ease: "power2.in", overwrite: "auto" }, 49.3);
+      tl.set("#dyn-island", { opacity: 0 }, 49.8);
+
+      // ── Apple Watch slide in from right (F1) ──
+      tl.fromTo("#f1-watch",
+        { opacity: 0, x: 80, scale: 0.9 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.6, ease: "back.out(1.5)" }, 51.0);
+      drift("#f1-watch", 51.6, 6.0, 0, -25);
+      slideOut("#f1-watch", 57.2, 0.5, -100);
+      tl.set("#f1-watch", { opacity: 0 }, 57.8);
+
+      // ── Radio waves (F4) ──
+      ["#f4-wave-1", "#f4-wave-2", "#f4-wave-3"].forEach((w, i) => {
+        tl.fromTo(w,
+          { opacity: 0.8, scale: 1 },
+          { opacity: 0, scale: 25,
+            duration: 2.4, ease: "power2.out" }, 77.8 + i * 0.3);
+      });
+
+      // ── Floor plan ──
+      tl.fromTo("#floor-plan",
+        { opacity: 0, x: -30 },
+        { opacity: 0.55, x: 0, duration: 0.8, ease: "power2.out" }, 28.8);
+      drift("#floor-plan", 29.6, 13.0, 0, -20);
+      // Hot table pulse — appears when slot is picked (around 32.6 in resa flow)
+      tl.fromTo("#hot-table",
+        { background: "rgba(255,255,255,0.04)",
+          borderColor: "rgba(255,255,255,0.12)",
+          boxShadow: "0 0 0 rgba(212,165,116, 0)" },
+        { background: "rgba(212, 165, 116, 0.5)",
+          borderColor: "var(--gold)",
+          boxShadow: "0 0 30px rgba(212, 165, 116, 0.7)",
+          duration: 0.4, ease: "power2.out" }, 32.6);
+      // Hot table continues pulsing
+      tl.to("#hot-table",
+        { boxShadow: "0 0 50px rgba(212, 165, 116, 1)",
+          duration: 1.0, ease: "sine.inOut", repeat: 8, yoyo: true }, 33.0);
+      slideOut("#floor-plan", 43.2, 0.5);
+      tl.set("#floor-plan", { opacity: 0 }, 43.8);
+
+      // ── Signature SVG path draw ──
+      tl.fromTo("#signature",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.4, ease: "power2.out" }, 92.5);
+      tl.fromTo("#signature path",
+        { strokeDashoffset: 1200 },
+        { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut" }, 92.7);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
